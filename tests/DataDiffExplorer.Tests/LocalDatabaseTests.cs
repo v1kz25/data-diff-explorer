@@ -27,7 +27,7 @@ public sealed class LocalDatabaseTests
             }
             var before = SHA256.HashData(File.ReadAllBytes(path));
             var overview = await new LocalDuckDbReader().InspectAsync(path);
-            CollectionAssert.AreEqual(new[] { "main.synthetic" }, overview.Tables.ToArray());
+            CollectionAssert.AreEqual(new[] { "main.synthetic" }, overview.Tables.Select(t => t.ToString()).ToArray());
             CollectionAssert.AreEqual(before, SHA256.HashData(File.ReadAllBytes(path)));
             Assert.HasCount(1, Directory.GetFiles(directory));
             using var exclusive = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None);
@@ -61,7 +61,7 @@ public sealed class LocalDatabaseTests
             await model.OpenAsync(path);
             Assert.IsTrue(model.CanOpen);
             Assert.IsTrue(model.Status.StartsWith("No se pudo abrir", StringComparison.Ordinal));
-            Assert.HasCount(0, model.Tables);
+            Assert.HasCount(0, model.LeftTables);
         }
         finally { File.Delete(path); }
     }

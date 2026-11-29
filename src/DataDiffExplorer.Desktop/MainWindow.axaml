@@ -1,25 +1,44 @@
-<Window xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:local="using:DataDiffExplorer.Desktop"
-        x:Class="DataDiffExplorer.Desktop.MainWindow" x:DataType="local:MainWindowViewModel"
-        Title="Data Diff Explorer" Width="920" Height="640" MinWidth="640" MinHeight="480"
-        Background="#F4F6FA">
-  <Grid RowDefinitions="Auto,*,Auto" Margin="36" RowSpacing="24">
-    <StackPanel Spacing="8">
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:DataDiffExplorer.Desktop" x:Class="DataDiffExplorer.Desktop.MainWindow"
+        x:DataType="local:MainWindowViewModel" Title="Data Diff Explorer"
+        Width="1080" Height="760" MinWidth="760" MinHeight="640" Background="#F4F6FA">
+  <Grid RowDefinitions="Auto,*,Auto,140" Margin="28" RowSpacing="16">
+    <StackPanel Spacing="6">
       <TextBlock Text="DATA DIFF EXPLORER" Foreground="#2459C4" FontWeight="SemiBold" FontSize="13" />
-      <TextBlock Text="Explora con confianza." FontSize="30" FontWeight="SemiBold" Foreground="#182338" />
-      <TextBlock Text="Datos locales. Acceso de solo lectura." Foreground="#53627A" FontSize="16" />
+      <TextBlock Text="Identifica tus datos." FontSize="28" FontWeight="SemiBold" Foreground="#182338" />
+      <TextBlock Text="1. Abre las bases · 2. Elige tablas · 3. Mapea las claves" Foreground="#53627A" />
     </StackPanel>
-    <Border Grid.Row="1" Background="White" CornerRadius="12" BorderBrush="#DEE4EE" BorderThickness="1" Padding="24">
-      <Grid RowDefinitions="Auto,Auto,*" RowSpacing="20">
-        <Button Content="Abrir base DuckDB…" Click="OpenDatabase" IsEnabled="{Binding CanOpen}"
-                Background="#2459C4" Foreground="White" Padding="20,12" />
-        <TextBlock Grid.Row="1" Text="{Binding Status}" TextWrapping="Wrap" Foreground="#34425A" />
-        <ListBox Grid.Row="2" ItemsSource="{Binding Tables}" Background="Transparent"
-                 BorderThickness="0" AutomationProperties.Name="Tablas de la base" />
+    <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="16">
+      <Border Background="White" CornerRadius="10" Padding="20">
+        <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" RowSpacing="10">
+          <Button Content="Abrir izquierda…" Click="OpenLeft" IsEnabled="{Binding CanOpen}" />
+          <TextBlock Grid.Row="1" Text="{Binding LeftFile}" FontWeight="SemiBold" />
+          <ComboBox Grid.Row="2" ItemsSource="{Binding LeftTables}" SelectionChanged="LeftTableChanged" IsEnabled="{Binding CanOpen}"
+                    PlaceholderText="Selecciona tabla izquierda" HorizontalAlignment="Stretch" AutomationProperties.Name="Tabla izquierda" />
+          <ComboBox Grid.Row="3" ItemsSource="{Binding LeftColumns}" SelectedItem="{Binding LeftKey, Mode=TwoWay}" IsEnabled="{Binding CanOpen}"
+                    PlaceholderText="Selecciona clave izquierda" HorizontalAlignment="Stretch" AutomationProperties.Name="Clave izquierda" />
+          <ListBox Grid.Row="4" ItemsSource="{Binding LeftColumns}" BorderThickness="0" Background="Transparent" AutomationProperties.Name="Esquema izquierdo" />
+        </Grid>
+      </Border>
+      <Border Grid.Column="1" Background="White" CornerRadius="10" Padding="20">
+        <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" RowSpacing="10">
+          <Button Content="Abrir derecha…" Click="OpenRight" IsEnabled="{Binding CanOpen}" />
+          <TextBlock Grid.Row="1" Text="{Binding RightFile}" FontWeight="SemiBold" />
+          <ComboBox Grid.Row="2" ItemsSource="{Binding RightTables}" SelectionChanged="RightTableChanged" IsEnabled="{Binding CanOpen}"
+                    PlaceholderText="Selecciona tabla derecha" HorizontalAlignment="Stretch" AutomationProperties.Name="Tabla derecha" />
+          <ComboBox Grid.Row="3" ItemsSource="{Binding RightColumns}" SelectedItem="{Binding RightKey, Mode=TwoWay}" IsEnabled="{Binding CanOpen}"
+                    PlaceholderText="Selecciona clave derecha" HorizontalAlignment="Stretch" AutomationProperties.Name="Clave derecha" />
+          <ListBox Grid.Row="4" ItemsSource="{Binding RightColumns}" BorderThickness="0" Background="Transparent" AutomationProperties.Name="Esquema derecho" />
+        </Grid>
+      </Border>
+    </Grid>
+    <Button Grid.Row="2" Content="Validar esquema y claves" Click="Validate" IsEnabled="{Binding CanValidate}"
+            Background="#2459C4" Foreground="White" Padding="20,10" />
+    <Border Grid.Row="3" Background="White" CornerRadius="10" Padding="16">
+      <Grid RowDefinitions="Auto,*" RowSpacing="8">
+        <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Foreground="#34425A" />
+        <ListBox Grid.Row="1" ItemsSource="{Binding Changes}" Background="Transparent" BorderThickness="0" AutomationProperties.Name="Diferencias de esquema" />
       </Grid>
     </Border>
-    <TextBlock Grid.Row="2" Text="Base inicial · comparación de datasets pendiente de próximos issues"
-               TextWrapping="Wrap" Foreground="#637089" FontSize="12" />
   </Grid>
 </Window>
