@@ -1,6 +1,6 @@
 # data-diff-explorer
 
-> Estado: planificación inicial. **Aún no hay MVP implementado**.
+> Estado: spike técnico #1 disponible. **Aún no hay MVP implementado**.
 
 Aplicación de escritorio read-only para comparar datasets CSV/Parquet y tablas SQLite/DuckDB.
 
@@ -8,9 +8,9 @@ Aplicación de escritorio read-only para comparar datasets CSV/Parquet y tablas 
 
 Identificar cambios de esquema, registros y calidad entre dos conjuntos de datos locales sin alterar los originales.
 
-## Stack provisional
+## Stack evaluado
 
-C#/.NET + Avalonia + DuckDB.NET (validar versiones, licencia del toolkit y distribución). La versión concreta y la idoneidad se validarán en el primer spike técnico.
+C#/.NET 10 + Avalonia 12.2.0 + DuckDB.NET 1.5.6.1. El [spike #1](docs/DUCKDB_SPIKE.md) recomienda continuar con un contrato plano y claves válidas; documenta pruebas read-only, licencias, requisitos offline y límites. Avalonia se ha evaluado documentalmente; todavía no hay GUI ni distribución verificada.
 
 ## MVP previsto
 

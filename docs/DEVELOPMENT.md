@@ -2,12 +2,12 @@
 
 ## Estado
 
-No se ha creado código ni hay comandos específicos de compilación verificados. No inventar instrucciones de ejecución hasta completar el spike/setup.
+El issue #1 aporta un PoC de consola aislado en `spikes/duckdb-readonly`; todavía no hay aplicación. Consultar [decisión, evidencia y límites](DUCKDB_SPIKE.md).
 
 ## Entorno propuesto
 
 - Windows 11; Git, GitHub CLI (`gh`), Codex en desktop/VS Code/CLI.
-- Stack en evaluación: C#/.NET + Avalonia + DuckDB.NET (validar versiones, licencia del toolkit y distribución).
+- Stack recomendado por el spike: .NET 10, Avalonia 12.2.0 y DuckDB.NET 1.5.6.1. El SDK portátil y las dependencias del PoC se preparan dentro del repositorio.
 - Sin hosting, cuentas de servicios comerciales, API keys ni infraestructura de pago.
 
 ## Flujo de trabajo
@@ -21,7 +21,15 @@ No se ha creado código ni hay comandos específicos de compilación verificados
 
 ## Tests y comandos
 
-Pendiente del issue de inicialización. No se supone instalado ningún SDK ni versión concreta.
+Comandos verificados del spike desde la raíz, en PowerShell:
+
+```powershell
+./spikes/duckdb-readonly/prepare.ps1 # preparación con red, SDK 10.0.404 local
+./spikes/duckdb-readonly/run.ps1 -Rows 1000000 # ejecución local sin restore/install
+./spikes/duckdb-readonly/run.ps1 -Rows 5000000
+```
+
+El runner falla con código distinto de cero si un caso no cumple lo esperado y guarda evidencia en `artifacts/runs`. Las entradas son exclusivamente sintéticas; se generan por ejecución y se conservan. No se ha configurado CI. Los comandos de la aplicación pertenecen al issue de inicialización.
 
 ## Gitflow
 
