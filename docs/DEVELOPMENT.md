@@ -2,7 +2,7 @@
 
 ## Estado
 
-El issue #1 aporta un PoC de consola aislado en `spikes/duckdb-readonly`; todavía no hay aplicación. Consultar [decisión, evidencia y límites](DUCKDB_SPIKE.md).
+El issue #1 aporta un PoC de consola aislado en `spikes/duckdb-readonly`. El #2 crea una ventana Avalonia y lectura de metadatos DuckDB read-only. Consultar [decisión del spike](DUCKDB_SPIKE.md); sus resultados son históricos y el estado posterior se describe aquí.
 
 ## Entorno propuesto
 
@@ -21,6 +21,25 @@ El issue #1 aporta un PoC de consola aislado en `spikes/duckdb-readonly`; todav�
 
 ## Tests y comandos
 
+Aplicación inicial (#2), desde la raíz en PowerShell:
+
+```powershell
+./scripts/dev.ps1 prepare # descarga SDK portátil si falta y restaura con lockfiles; requiere red
+./scripts/dev.ps1 test    # build Release y dotnet test sin restore
+./scripts/dev.ps1 run     # abre la ventana; sin restore ni servicios
+./scripts/dev.ps1 publish # carpeta self-contained en .tools/publish/win-x64; sin restore
+```
+
+El script prepara exclusivamente `.tools`, variables del proceso y paquetes locales; no instala globalmente ni cambia políticas de Windows. El SDK fijado es 10.0.404. La preparación obtiene también los assets win-x64 para poder publicar localmente después. Para un SDK ya instalado se pueden ejecutar los mismos comandos dotnet de `scripts/dev.ps1` respetando global.json. El script usa compilación serial y sin servidor C# compartido: la compilación paralela inicial se canceló en el entorno restringido, mientras que esa modalidad pasó.
+
+Estructura mínima: `Core` contiene el lector de catálogo; `Desktop` contiene vista y viewmodel con INotifyPropertyChanged; `Tests` contiene MSTest. El code-behind se limita al selector nativo, y el lector se inyecta mediante una interfaz pequeña. No se añade framework MVVM/DI ni conexión global. El trabajo de catálogo se ejecuta fuera del hilo UI, abre una conexión read-only por operación y la cierra antes de devolver metadatos acotados.
+
+La carga inicial acepta una ruta local absoluta de un archivo existente, rechaza UNC/unidades de red y desactiva acceso externo, auto-install, auto-load y secretos persistentes. No ejecuta vistas, SQL del usuario ni obtiene filas. El hardening de enlaces, fuentes cambiantes y otros formatos pertenece a los issues de lectores/seguridad; esta base no garantiza aislamiento frente a archivos maliciosos.
+
+Validación #2 (29/11/2026): build Release correcto sin warnings/errores; 6 tests pasaron (catálogo sintético/hash/inventario/liberación, archivo ausente sin creación, tres rutas rechazadas, recuperación ante archivo inválido). Publicación self-contained win-x64 correcta. Smoke visual realizado mediante computer-use: ventana legible, selector abierto, carga de `a.duckdb` sintético, estado `solo lectura`, tabla `main.data`, botón recuperado y cierre correcto. Hash del fixture idéntico después. No se abrieron datos privados. No queda prueba manual del usuario necesaria para el alcance #2; no se ha validado instalación en otra máquina, DPI/accesibilidad completos ni despliegue firmado.
+
+La publicación es una carpeta local de unos 251 MB, con runtime y bibliotecas nativas; no se publica un release ni instalador. No requiere runtime instalado en destino. Solo Windows x64 está probado. No usar trimming/AOT/single-file hasta validar DuckDB y resolución de nativas. No se usa XPF, Parcel, TreeDataGrid comercial o herramientas con licencia de pago. Consultar [dependencias](DEPENDENCIES.md).
+
 Comandos verificados del spike desde la raíz, en PowerShell:
 
 ```powershell
@@ -29,7 +48,7 @@ Comandos verificados del spike desde la raíz, en PowerShell:
 ./spikes/duckdb-readonly/run.ps1 -Rows 5000000
 ```
 
-El runner falla con código distinto de cero si un caso no cumple lo esperado y guarda evidencia en `artifacts/runs`. Las entradas son exclusivamente sintéticas; se generan por ejecución y se conservan. No se ha configurado CI. Los comandos de la aplicación pertenecen al issue de inicialización.
+El runner falla con código distinto de cero si un caso no cumple lo esperado y guarda evidencia en `artifacts/runs`. Las entradas son exclusivamente sintéticas; se generan por ejecución y se conservan. No se ha configurado CI.
 
 ## Gitflow
 

@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DataDiffExplorer.Core/DataDiffExplorer.Core.csproj" />
+    <Project Path="src/DataDiffExplorer.Desktop/DataDiffExplorer.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DataDiffExplorer.Tests/DataDiffExplorer.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,6 +1,6 @@
 # Roadmap — data-diff-explorer
 
-Hay un [PoC aislado del issue #1](DUCKDB_SPIKE.md); todavía no hay aplicación. Este plan es orientativo; cada fase requiere validar la anterior.
+Hay un [PoC aislado del issue #1](DUCKDB_SPIKE.md) y una ventana básica del #2; todavía no hay comparación en la aplicación. Este plan es orientativo; cada fase requiere validar la anterior.
 
 1. **Validación técnica / PoC**: validar el hueco real y dependencias
 2. **Configuración inicial**: crear base mínima verificable
@@ -12,7 +12,7 @@ Hay un [PoC aislado del issue #1](DUCKDB_SPIKE.md); todavía no hay aplicación.
 ## Primeras tareas
 
 - Spike #1: lectura read-only y comparación eficiente comprobadas con límites documentados
-- Inicializar aplicación mínima Avalonia en .NET
+- Base #2: aplicación mínima Avalonia con consulta read-only de metadatos DuckDB
 - Comparar esquemas y claves de dos datasets
 - Implementar diff de filas paginado y no destructivo
 
