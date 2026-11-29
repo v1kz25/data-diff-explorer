@@ -1,0 +1,25 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:DataDiffExplorer.Desktop"
+        x:Class="DataDiffExplorer.Desktop.MainWindow" x:DataType="local:MainWindowViewModel"
+        Title="Data Diff Explorer" Width="920" Height="640" MinWidth="640" MinHeight="480"
+        Background="#F4F6FA">
+  <Grid RowDefinitions="Auto,*,Auto" Margin="36" RowSpacing="24">
+    <StackPanel Spacing="8">
+      <TextBlock Text="DATA DIFF EXPLORER" Foreground="#2459C4" FontWeight="SemiBold" FontSize="13" />
+      <TextBlock Text="Explora con confianza." FontSize="30" FontWeight="SemiBold" Foreground="#182338" />
+      <TextBlock Text="Datos locales. Acceso de solo lectura." Foreground="#53627A" FontSize="16" />
+    </StackPanel>
+    <Border Grid.Row="1" Background="White" CornerRadius="12" BorderBrush="#DEE4EE" BorderThickness="1" Padding="24">
+      <Grid RowDefinitions="Auto,Auto,*" RowSpacing="20">
+        <Button Content="Abrir base DuckDB…" Click="OpenDatabase" IsEnabled="{Binding CanOpen}"
+                Background="#2459C4" Foreground="White" Padding="20,12" />
+        <TextBlock Grid.Row="1" Text="{Binding Status}" TextWrapping="Wrap" Foreground="#34425A" />
+        <ListBox Grid.Row="2" ItemsSource="{Binding Tables}" Background="Transparent"
+                 BorderThickness="0" AutomationProperties.Name="Tablas de la base" />
+      </Grid>
+    </Border>
+    <TextBlock Grid.Row="2" Text="Base inicial · comparación de datasets pendiente de próximos issues"
+               TextWrapping="Wrap" Foreground="#637089" FontSize="12" />
+  </Grid>
+</Window>

@@ -1,6 +1,6 @@
 # data-diff-explorer
 
-> Estado: spike técnico #1 disponible. **Aún no hay MVP implementado**.
+> Estado: spike #1 y base de escritorio #2 disponibles. **Aún no hay comparación de datasets en la aplicación**.
 
 Aplicación de escritorio read-only para comparar datasets CSV/Parquet y tablas SQLite/DuckDB.
 
@@ -10,7 +10,9 @@ Identificar cambios de esquema, registros y calidad entre dos conjuntos de datos
 
 ## Stack evaluado
 
-C#/.NET 10 + Avalonia 12.2.0 + DuckDB.NET 1.5.6.1. El [spike #1](docs/DUCKDB_SPIKE.md) recomienda continuar con un contrato plano y claves válidas; documenta pruebas read-only, licencias, requisitos offline y límites. Avalonia se ha evaluado documentalmente; todavía no hay GUI ni distribución verificada.
+C#/.NET 10 + Avalonia 12.2.0 + DuckDB.NET 1.5.6.1. El [spike #1](docs/DUCKDB_SPIKE.md) recomienda continuar con un contrato plano y claves válidas; documenta pruebas read-only, licencias, requisitos offline y límites. El issue #2 añade una ventana y publicación local iniciales.
+
+La ventana inicial permite seleccionar una base DuckDB local y listar hasta 100 tablas/vistas sin ejecutar sus consultas almacenadas, en modo read-only. No compara filas, no edita datos y no abre automáticamente archivos del usuario. La publicación win-x64 self-contained y el smoke visual se describen en [desarrollo](docs/DEVELOPMENT.md).
 
 ## MVP previsto
 
@@ -31,7 +33,7 @@ C#/.NET 10 + Avalonia 12.2.0 + DuckDB.NET 1.5.6.1. El [spike #1](docs/DUCKDB_SPI
 
 - Ver [roadmap](docs/ROADMAP.md), [guía de desarrollo](docs/DEVELOPMENT.md) y [AGENTS.md](AGENTS.md).
 - El punto de entrada son los GitHub Issues, no implementar el MVP de golpe.
-- Desarrollo principalmente desde Windows 11; sin infraestructura de pago.
+- Desarrollo principalmente desde Windows 11; sin infraestructura de pago. Preparación: `./scripts/dev.ps1 prepare`; tests: `./scripts/dev.ps1 test`; ventana: `./scripts/dev.ps1 run`.
 
 ## Riesgos
 

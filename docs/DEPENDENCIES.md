@@ -1,0 +1,23 @@
+# Dependencias iniciales (#2)
+
+Los packages.lock.json de cada proyecto son la lista exacta con versiones y hashes; restore de preparación usa `--locked-mode`. No se añade licencia al código del repositorio: sigue pendiente de decisión.
+
+| Uso | Paquetes/versiones | Licencia |
+| --- | --- | --- |
+| Plataforma | SDK .NET 10.0.404 / runtime 10.0.15 | MIT con avisos de terceros del runtime |
+| UI | Avalonia.Desktop, Themes.Fluent y paquetes Avalonia 12.2.0 | MIT |
+| Compilación Avalonia | BuildServices 12.0.0 | MIT; assets excluidos explícitamente para no cargar la tarea opcional de telemetría |
+| Motor | DuckDB.NET.Data.Full y Bindings.Full 1.5.6.1; DuckDB 1.5.6 | MIT |
+| Transición Arrow del provider | Apache.Arrow y Scalars 23.0.0 | Apache-2.0 |
+| Renderizado | SkiaSharp 3.119.4 y HarfBuzzSharp 8.3.1.3, incluidos paquetes NativeAssets | Wrappers MIT; conservar avisos de Skia/HarfBuzz nativos y terceros |
+| Nativas Windows | Avalonia.Angle.Windows.Natives 2.1.27548.20260419 | Aviso BSD de 3 cláusulas incluido en el paquete |
+| Interop y Linux (transitivos) | MicroCom.Runtime 0.11.7; Tmds.DBus.Protocol 0.94.1 | MIT |
+| Tests | MSTest.TestFramework/TestAdapter/Analyzers 4.5.3; Microsoft.NET.Test.Sdk/TestHost/CodeCoverage 18.12.0; Microsoft.Testing.Platform y extensiones 2.5.3 | MIT; solo desarrollo, no servicios de pago |
+
+El resto de paquetes Avalonia transitivos está fijado en sus lockfiles. Las licencias se examinaron en los nuspec y archivos de los paquetes restaurados desde NuGet público. La compatibilidad Windows 11 se comprobó con build, tests, publicación y apertura real. Paquetes de otras plataformas son transitivos; no implican soporte probado en ellas.
+
+La preparación local necesita Internet para SDK/NuGet. La app inicial solo utiliza DuckDB incorporado; no descarga extensiones. No incluye telemetría de aplicación. Los scripts desactivan la telemetría del SDK/test runner mediante variables del proceso y excluyen la tarea opcional Avalonia.BuildServices. No se usan cuentas Avalonia, claves, tarjetas o complementos comerciales. Coste adicional obligatorio 0 €.
+
+La carpeta self-contained conserva los avisos de runtime incluidos por .NET. Antes de redistribuir binarios deben acompañarse los avisos íntegros de todas las dependencias nativas/gestionadas que se incluyan; la generación de un paquete público y su auditoría de avisos se abordará en el issue de distribución. Este issue solo prepara y prueba una carpeta local, sin publicarla.
+
+Fuentes oficiales: [Avalonia 12.2.0](https://github.com/AvaloniaUI/Avalonia/releases/tag/12.2.0), [targets .NET](https://github.com/AvaloniaUI/Avalonia/blob/12.2.0/build/TargetFrameworks.props), [framework gratuito](https://docs.avaloniaui.net/tools/faq), [MSTest](https://github.com/microsoft/testfx), [test platform](https://github.com/microsoft/vstest). DuckDB y sus licencias se detallan en [el spike](DUCKDB_SPIKE.md).
