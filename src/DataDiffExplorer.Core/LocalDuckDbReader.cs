@@ -2,7 +2,11 @@ using DuckDB.NET.Data;
 
 namespace DataDiffExplorer.Core;
 
-public sealed record DatabaseOverview(string FileName, IReadOnlyList<string> Tables);
+public sealed record TableReference(string Schema, string Name)
+{
+    public override string ToString() => Schema + "." + Name;
+}
+public sealed record DatabaseOverview(string FileName, IReadOnlyList<TableReference> Tables);
 
 public interface ILocalDatabaseReader
 {
@@ -14,6 +18,12 @@ public sealed class LocalDuckDbReader : ILocalDatabaseReader
 {
     public Task<DatabaseOverview> InspectAsync(string path, CancellationToken cancellationToken = default)
     {
+        var fullPath = ValidatePath(path);
+        return Task.Run(() => Inspect(fullPath, cancellationToken), cancellationToken);
+    }
+
+    internal static string ValidatePath(string path)
+    {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         if (!Path.IsPathFullyQualified(path) || path.StartsWith(@"\\", StringComparison.Ordinal))
             throw new ArgumentException("Selecciona un archivo local con ruta absoluta.", nameof(path));
@@ -21,32 +31,61 @@ public sealed class LocalDuckDbReader : ILocalDatabaseReader
         if (!File.Exists(fullPath)) throw new FileNotFoundException("El archivo seleccionado ya no existe.");
         if (OperatingSystem.IsWindows() && new DriveInfo(Path.GetPathRoot(fullPath)!).DriveType == DriveType.Network)
             throw new ArgumentException("Las unidades de red no están admitidas.", nameof(path));
-        return Task.Run(() => Inspect(fullPath, cancellationToken), cancellationToken);
+        return fullPath;
     }
 
     private static DatabaseOverview Inspect(string path, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var builder = new DuckDBConnectionStringBuilder { DataSource = path };
-        builder["access_mode"] = "read_only";
-        builder["enable_external_access"] = "false";
-        builder["autoinstall_known_extensions"] = "false";
-        builder["autoload_known_extensions"] = "false";
-        builder["allow_persistent_secrets"] = "false";
-        using var connection = new DuckDBConnection(builder.ConnectionString);
-        connection.Open();
-        using var command = connection.CreateCommand();
+        using var session = OpenReadOnly(path);
+        using var command = session.Connection.CreateCommand();
         // Catalog metadata only: views are listed without executing stored queries.
-        command.CommandText = "SELECT table_schema,table_name FROM information_schema.tables ORDER BY table_schema,table_name LIMIT 101";
+        command.CommandText = "SELECT table_schema,table_name FROM information_schema.tables ORDER BY table_schema,table_name LIMIT 100";
         command.UseStreamingMode = true;
         using var reader = command.ExecuteReader();
-        var tables = new List<string>();
+        var tables = new List<TableReference>();
         while (reader.Read())
         {
             cancellationToken.ThrowIfCancellationRequested();
-            tables.Add(reader.GetString(0) + "." + reader.GetString(1));
+            tables.Add(new TableReference(reader.GetString(0), reader.GetString(1)));
         }
-        if (tables.Count > 100) tables[100] = "… más tablas (vista limitada a 100)";
         return new DatabaseOverview(Path.GetFileName(path), tables.AsReadOnly());
+    }
+
+    internal static ReadOnlyDatabaseSession OpenReadOnly(string path)
+    {
+        var builder = new DuckDBConnectionStringBuilder { DataSource = ValidatePath(path) };
+        var workDirectory = Path.Combine(Path.GetTempPath(), "data-diff-work-" + Guid.NewGuid().ToString("N"));
+        builder["access_mode"] = "read_only";
+        builder["autoinstall_known_extensions"] = "false";
+        builder["autoload_known_extensions"] = "false";
+        builder["allow_persistent_secrets"] = "false";
+        builder["memory_limit"] = "256MB";
+        builder["threads"] = "2";
+        builder["temp_directory"] = workDirectory;
+        builder["max_temp_directory_size"] = "1GB";
+        Directory.CreateDirectory(workDirectory);
+        var connection = new DuckDBConnection(builder.ConnectionString);
+        try
+        {
+            connection.Open();
+            // DuckDB refuses to configure temp_directory after disabling external access.
+            // Finish trusted configuration before exposing the connection to any queries.
+            using var command = connection.CreateCommand();
+            command.CommandText = "SET enable_external_access=false";
+            command.ExecuteNonQuery();
+        }
+        catch { connection.Dispose(); Directory.Delete(workDirectory); throw; }
+        return new(connection, workDirectory);
+    }
+}
+
+internal sealed class ReadOnlyDatabaseSession(DuckDBConnection connection, string workDirectory) : IDisposable
+{
+    public DuckDBConnection Connection { get; } = connection;
+    public void Dispose()
+    {
+        Connection.Dispose(); // DuckDB releases its spills before removing our private, empty directory.
+        Directory.Delete(workDirectory);
     }
 }

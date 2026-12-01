@@ -21,7 +21,28 @@ El issue #1 aporta un PoC de consola aislado en `spikes/duckdb-readonly`. El #2 
 
 ## Tests y comandos
 
+Validación #3: código y 13 tests correctos. El 01/12/2026 el usuario completó el smoke manual: apertura de a.duckdb/b.duckdb, selección explícita de main.data/id, claves únicas y completas, esquemas compatibles con columnas reordenadas, e invalidación al reabrir una fuente. Las capturas mostraron el resultado esperado y el usuario confirmó que también funcionó el reinicio de selección. La automatización anterior no había logrado rellenar el selector nativo; ese bloqueo queda resuelto por la prueba manual. No se publican las capturas del escritorio.
+
+Reproducción del smoke con los fixtures sintéticos del spike:
+
+1. Ejecutar `./scripts/dev.ps1 test` y `./scripts/dev.ps1 run`.
+2. Abrir a la izquierda `a.duckdb` y a la derecha `b.duckdb` de `spikes/duckdb-readonly/artifacts/runs/20261129T011242077/inputs`. Si no existen, preparar y ejecutar el spike con al menos 300000 filas para generar un par nuevo.
+3. Elegir `main.data` en ambos lados. Deben verse los seis tipos de columna; elegir `id` explícitamente en ambas claves. Antes de seleccionarlas, el botón de validación debe estar deshabilitado.
+4. Validar: debe indicar claves únicas/completas y columnas reordenadas, sin cambios falsos de columnas ni diff de filas. Cambiar un archivo o tabla debe invalidar el mapping anterior. Cerrar la ventana.
+
+El servicio del #3 distingue altas/bajas de columnas, cambios de tipo y nulabilidad por nombre exacto; el orden físico se informa aparte. No ejecuta vistas. La clave inicial es una columna por lado, cuyos nombres pueden diferir; ambos tipos deben coincidir exactamente y pertenecer a tipos enteros, decimal, texto o fecha/timestamp. Se rechazan flotantes/anidados. NULL y texto vacío cuentan como ausentes, y los duplicados se cuentan como grupos; cualquier ambigüedad bloquea la validación. No se infiere una clave ni se hacen casts silenciosos. Claves compuestas, normalización, tolerancias y otros formatos siguen fuera del #3.
+
+Los esquemas se revalidan en una transacción read-only antes de contar claves para rechazar descriptores obsoletos o fabricados. Las consultas de existencia usan parámetros y los identificadores se citan por separado, incluso con puntos/comillas. Los tests cubren esos casos, tipos incompatibles, mapping de nombres distintos, NULL/vacío, duplicados, nulabilidad y orden, invalidación de selección y conservación de hash/inventario/handles. No hay nuevas dependencias.
+
+Cada operación usa un directorio temporal privado fuera de la entrada, límite DuckDB 256 MB, 2 threads y hasta 1 GB de temporales; la memoria total del proceso puede superar el límite del motor. DuckDB impidió configurar `temp_directory` con acceso externo ya desactivado en la cadena: se corrigió configurando primero el directorio y desactivando el acceso externo mediante SQL fijo **antes** de exponer la conexión. La primera suite tras añadir esa configuración falló; tras la corrección los 13 tests pasaron y no quedaron directorios `data-diff-work-*` de esa ejecución. Los temporales los libera DuckDB y se elimina solo el directorio propio vacío. Las fuentes deben permanecer estáticas; esta validación no es una autorización persistente para un diff posterior sin revalidación.
+
 Aplicación inicial (#2), desde la raíz en PowerShell:
+
+Si PowerShell 5.1 bloquea scripts, abrir la aplicación directamente sin cambiar la política de Windows:
+
+```powershell
+.\.tools\dotnet\dotnet.exe .\src\DataDiffExplorer.Desktop\bin\Release\net10.0\DataDiffExplorer.Desktop.dll
+```
 
 ```powershell
 ./scripts/dev.ps1 prepare # descarga SDK portátil si falta y restaura con lockfiles; requiere red
