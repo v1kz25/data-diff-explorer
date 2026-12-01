@@ -11,3 +11,4 @@ TestResults/
 Thumbs.db
 .tools/
 spikes/duckdb-readonly/artifacts/
+tools/RowDiffBenchmark/artifacts/

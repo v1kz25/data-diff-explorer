@@ -1,6 +1,6 @@
 # data-diff-explorer
 
-> Estado: spike #1, base #2 y validación de esquemas/claves #3 comprobados. **Aún no hay diff de filas en la aplicación**.
+> Estado: spike #1, base #2 y validación de esquemas/claves #3 comprobados. El #4 añade un núcleo de diff paginado DuckDB; **todavía no está conectado a la ventana**.
 
 Aplicación de escritorio read-only para comparar datasets CSV/Parquet y tablas SQLite/DuckDB.
 
@@ -13,6 +13,8 @@ Identificar cambios de esquema, registros y calidad entre dos conjuntos de datos
 C#/.NET 10 + Avalonia 12.2.0 + DuckDB.NET 1.5.6.1. El [spike #1](docs/DUCKDB_SPIKE.md) recomienda continuar con un contrato plano y claves válidas; documenta pruebas read-only, licencias, requisitos offline y límites. El issue #2 añade una ventana y publicación local iniciales.
 
 La ventana permite seleccionar dos bases DuckDB locales, elegir una tabla física y una columna clave por lado, ver tipos y diferencias de esquema y advertir claves ambiguas. El catálogo está limitado a 100 nombres por archivo; las vistas se enumeran pero se rechazan al validar. No compara filas, no edita datos y no abre automáticamente archivos del usuario. Pruebas y comandos: [desarrollo](docs/DEVELOPMENT.md).
+
+El [núcleo de diff #4](docs/ROW_DIFF.md) clasifica altas/bajas/modificaciones y conserva un resultado local para devolver páginas repetibles, con cancelación y entradas read-only. Solo tablas DuckDB planas están integradas en ese núcleo por ahora; los demás formatos del spike requieren los lectores del #6.
 
 ## MVP previsto
 
