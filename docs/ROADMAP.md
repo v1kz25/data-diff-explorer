@@ -1,6 +1,6 @@
 # Roadmap — data-diff-explorer
 
-Hay un [PoC aislado del issue #1](DUCKDB_SPIKE.md), una ventana básica del #2 y validación de esquemas/claves #3 comprobada. Todavía no hay diff de filas. Este plan es orientativo; cada fase requiere validar la anterior.
+Hay un [PoC aislado del issue #1](DUCKDB_SPIKE.md), una ventana básica del #2, validación de esquemas/claves #3 y un [núcleo de diff #4](ROW_DIFF.md). El diff todavía no está conectado a la ventana. Este plan es orientativo; cada fase requiere validar la anterior.
 
 1. **Validación técnica / PoC**: validar el hueco real y dependencias
 2. **Configuración inicial**: crear base mínima verificable
@@ -14,7 +14,7 @@ Hay un [PoC aislado del issue #1](DUCKDB_SPIKE.md), una ventana básica del #2 y
 - Spike #1: lectura read-only y comparación eficiente comprobadas con límites documentados
 - Base #2: aplicación mínima Avalonia con consulta read-only de metadatos DuckDB
 - #3: comparación de esquemas y claves comprobada, incluido smoke manual
-- Implementar diff de filas paginado y no destructivo
+- #4: núcleo de diff paginado DuckDB con cancelación y snapshot local verificado
 
 ## Principio de alcance
 

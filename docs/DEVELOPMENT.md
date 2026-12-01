@@ -21,6 +21,8 @@ El issue #1 aporta un PoC de consola aislado en `spikes/duckdb-readonly`. El #2 
 
 ## Tests y comandos
 
+El #4 incorpora `RowDiffSession` en Core, sin cambios de interfaz. Ver [contrato, tests, mediciones y reproducción](ROW_DIFF.md). La suite completa pasa 25 tests; no requiere prueba manual de GUI para este issue.
+
 Validación #3: código y 13 tests correctos. El 01/12/2026 el usuario completó el smoke manual: apertura de a.duckdb/b.duckdb, selección explícita de main.data/id, claves únicas y completas, esquemas compatibles con columnas reordenadas, e invalidación al reabrir una fuente. Las capturas mostraron el resultado esperado y el usuario confirmó que también funcionó el reinicio de selección. La automatización anterior no había logrado rellenar el selector nativo; ese bloqueo queda resuelto por la prueba manual. No se publican las capturas del escritorio.
 
 Reproducción del smoke con los fixtures sintéticos del spike:

@@ -64,7 +64,7 @@ public sealed class SchemaComparisonService
     private static ColumnSchema FindKey(DatasetSchema schema, string name) => schema.Columns.SingleOrDefault(c => c.Name == name)
         ?? throw new ArgumentException("La clave seleccionada no existe en el esquema actual.");
 
-    private static bool IsSupportedKeyType(string type) => type is "TINYINT" or "SMALLINT" or "INTEGER" or "BIGINT" or "HUGEINT" or
+    internal static bool IsSupportedKeyType(string type) => type is "TINYINT" or "SMALLINT" or "INTEGER" or "BIGINT" or "HUGEINT" or
         "UTINYINT" or "USMALLINT" or "UINTEGER" or "UBIGINT" or "UHUGEINT" or "VARCHAR" or "DATE" or "TIMESTAMP" or "TIMESTAMP WITH TIME ZONE"
         || type.StartsWith("DECIMAL(", StringComparison.Ordinal);
 
@@ -91,10 +91,10 @@ public sealed class SchemaComparisonService
     }
 
     internal static string Quote(string value) => "\"" + value.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
-    private static IReadOnlyList<ColumnSchema> ReadColumns(DuckDBConnection db, TableReference table)
+    internal static IReadOnlyList<ColumnSchema> ReadColumns(DuckDBConnection db, TableReference table, string? catalog = null)
     {
         using var cmd = db.CreateCommand();
-        cmd.CommandText = "DESCRIBE SELECT * FROM " + SqlTable(table);
+        cmd.CommandText = "DESCRIBE SELECT * FROM " + (catalog == null ? "" : Quote(catalog) + ".") + SqlTable(table);
         cmd.UseStreamingMode = true;
         using var reader = cmd.ExecuteReader();
         var columns = new List<ColumnSchema>();
@@ -102,12 +102,17 @@ public sealed class SchemaComparisonService
         return columns.AsReadOnly();
     }
     internal static string SqlTable(TableReference table) => Quote(table.Schema) + "." + Quote(table.Name);
-    internal static void EnsurePhysicalTable(DuckDBConnection db, TableReference table)
+    internal static void EnsurePhysicalTable(DuckDBConnection db, TableReference table, string? catalog = null)
     {
         using var cmd = db.CreateCommand();
         cmd.CommandText = "SELECT count(*) FROM information_schema.tables WHERE table_schema=$schema AND table_name=$table AND table_type='BASE TABLE'";
         cmd.Parameters.Add(new DuckDBParameter("schema", table.Schema));
         cmd.Parameters.Add(new DuckDBParameter("table", table.Name));
+        if (catalog != null)
+        {
+            cmd.CommandText += " AND table_catalog=$catalog";
+            cmd.Parameters.Add(new DuckDBParameter("catalog", catalog));
+        }
         if (Convert.ToInt64(cmd.ExecuteScalar()) != 1) throw new ArgumentException("Selecciona una tabla física existente. Las vistas no están admitidas para validar claves.");
     }
 }
