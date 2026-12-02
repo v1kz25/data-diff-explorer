@@ -146,6 +146,8 @@ public sealed class RowDiffSession : IAsyncDisposable
 
     private static void ValidateContract(DatasetSchema left, DatasetSchema right, KeyMapping mapping)
     {
+        if (left.Source.Format != DatasetFormat.DuckDb || right.Source.Format != DatasetFormat.DuckDb)
+            throw new NotSupportedException("Este núcleo todavía requiere tablas DuckDB. Los lectores de otros formatos tienen un contrato independiente hasta integrar la revisión de diferencias.");
         var a = Key(left, mapping.LeftColumn); var b = Key(right, mapping.RightColumn);
         if (a.Type != b.Type || !SchemaComparisonService.IsSupportedKeyType(a.Type))
             throw new ArgumentException("Mapping de clave incompatible: se necesita el mismo tipo exacto admitido.");
@@ -222,7 +224,11 @@ internal sealed class DiffWorkspace : IDisposable
         builder["autoinstall_known_extensions"] = "false"; builder["autoload_known_extensions"] = "false";
         builder["allow_persistent_secrets"] = "false"; builder["allow_unsigned_extensions"] = "false"; builder["allow_community_extensions"] = "false";
         Connection = new DuckDBConnection(builder.ConnectionString);
-        try { Connection.Open(); }
+        try
+        {
+            Connection.Open();
+            using var command = Connection.CreateCommand(); command.CommandText = "SET TimeZone='UTC'"; command.ExecuteNonQuery();
+        }
         catch { Connection.Dispose(); Cleanup(); throw; }
     }
     public void Dispose() { Connection.Dispose(); Cleanup(); }

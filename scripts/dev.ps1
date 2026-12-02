@@ -21,7 +21,13 @@ if (!(Test-Path $sdk)) {
 Push-Location $repo
 try {
     switch ($Task) {
-        prepare { & $sdk restore DataDiffExplorer.slnx --locked-mode --configfile NuGet.Config --disable-parallel -m:1 -nodeReuse:false }
+        prepare {
+            & $sdk restore DataDiffExplorer.slnx --locked-mode --configfile NuGet.Config --disable-parallel -m:1 -nodeReuse:false
+            if ($LASTEXITCODE) { throw 'Restore failed' }
+            & $sdk build tools/ReaderSetup/ReaderSetup.csproj -c Release --no-restore -m:1 -p:UseSharedCompilation=false -nodeReuse:false
+            if ($LASTEXITCODE) { throw 'Reader setup build failed' }
+            & $sdk tools/ReaderSetup/bin/Release/net10.0/ReaderSetup.dll prepare
+        }
         test {
             & $sdk build DataDiffExplorer.slnx -c Release --no-restore -m:1 -p:UseSharedCompilation=false -nodeReuse:false
             if ($LASTEXITCODE) { throw 'Build failed' }

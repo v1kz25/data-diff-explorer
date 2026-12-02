@@ -2,7 +2,11 @@ using DuckDB.NET.Data;
 
 namespace DataDiffExplorer.Core;
 
-public sealed record DatasetReference(string Path, TableReference Table);
+public sealed record DatasetReference(string Path, TableReference Table)
+{
+    public DatasetFormat Format { get; init; } = DatasetFormat.DuckDb;
+    public CsvSettings? Csv { get; init; }
+}
 public sealed record ColumnSchema(string Name, string Type, bool IsNullable)
 {
     public override string ToString() => Name + " · " + Type + (IsNullable ? " · NULL" : " · NOT NULL");

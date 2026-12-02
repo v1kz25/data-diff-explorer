@@ -16,6 +16,8 @@ La ventana permite seleccionar dos bases DuckDB locales, elegir una tabla físic
 
 El [núcleo de diff #4](docs/ROW_DIFF.md) clasifica altas/bajas/modificaciones y conserva un resultado local para devolver páginas repetibles, con cancelación y entradas read-only. Solo tablas DuckDB planas están integradas en ese núcleo por ahora; los demás formatos del spike requieren los lectores del #6.
 
+El [#6](docs/LOCAL_READERS.md) incorpora lectores Core para CSV/Parquet/SQLite/DuckDB, con catálogo, esquema, muestras acotadas y validación de clave. Su integración en la ventana está pendiente del #7; el diff sigue limitado a DuckDB hasta integrar la revisión del #8.
+
 ## MVP previsto
 
 - abrir localmente CSV/Parquet y tablas SQLite/DuckDB
