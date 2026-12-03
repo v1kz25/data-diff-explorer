@@ -57,11 +57,11 @@ public sealed class LocalDatabaseTests
         await File.WriteAllTextAsync(path, "synthetic invalid database");
         try
         {
-            var model = new MainWindowViewModel(new LocalDuckDbReader());
-            await model.OpenAsync(path);
+            var model = new MainWindowViewModel(new LocalSourceReader());
+            model.Left.PathText = path; await model.Left.LoadAsync();
             Assert.IsTrue(model.CanOpen);
-            Assert.IsTrue(model.Status.StartsWith("No se pudo abrir", StringComparison.Ordinal));
-            Assert.HasCount(0, model.LeftTables);
+            Assert.IsTrue(model.Left.Status.StartsWith("No se pudo abrir", StringComparison.Ordinal));
+            Assert.HasCount(0, model.Left.Tables);
         }
         finally { File.Delete(path); }
     }
