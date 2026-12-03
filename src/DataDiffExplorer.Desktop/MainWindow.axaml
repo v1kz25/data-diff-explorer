@@ -1,7 +1,9 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="using:DataDiffExplorer.Desktop" x:Class="DataDiffExplorer.Desktop.MainWindow"
         x:DataType="local:MainWindowViewModel" Title="Data Diff Explorer"
-        Width="1140" Height="860" MinWidth="800" MinHeight="640" Background="#F4F6FA">
+        Width="1140" Height="900" MinWidth="800" MinHeight="640" Background="#F4F6FA">
+  <TabControl Name="ReviewTabs" Margin="16">
+  <TabItem Header="Fuentes y esquema">
   <Grid RowDefinitions="Auto,*,Auto,140" Margin="24" RowSpacing="14">
     <StackPanel Spacing="6">
       <TextBlock Text="DATA DIFF EXPLORER" Foreground="#2459C4" FontWeight="SemiBold" FontSize="13" />
@@ -12,8 +14,11 @@
       <local:SourceSelectionView DataContext="{Binding Left}" />
       <local:SourceSelectionView Grid.Column="1" DataContext="{Binding Right}" />
     </Grid>
-    <Button Grid.Row="2" Content="Validar esquema y claves" Click="Validate" IsEnabled="{Binding CanValidate}"
-            Background="#2459C4" Foreground="White" Padding="20,10" />
+    <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="12">
+      <Button Content="Validar esquema y claves" Click="Validate" IsEnabled="{Binding CanValidate}"
+              Background="#2459C4" Foreground="White" Padding="20,10" />
+      <Button Content="Comparar filas DuckDB" Click="Compare" IsEnabled="{Binding CanCompare}" />
+    </StackPanel>
     <Border Grid.Row="3" Background="White" CornerRadius="10" Padding="16">
       <Grid RowDefinitions="Auto,*" RowSpacing="8">
         <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Foreground="#34425A" AutomationProperties.LiveSetting="Polite" />
@@ -21,4 +26,9 @@
       </Grid>
     </Border>
   </Grid>
+  </TabItem>
+  <TabItem Header="Diferencias">
+    <local:DiffReviewView DataContext="{Binding Review}" />
+  </TabItem>
+  </TabControl>
 </Window>

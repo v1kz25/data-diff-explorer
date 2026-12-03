@@ -1,0 +1,140 @@
+using System.Globalization;
+using DataDiffExplorer.Core;
+
+namespace DataDiffExplorer.Desktop;
+
+public sealed record DifferenceRow(RowDifference Difference)
+{
+    public override string ToString() => $"{Category} · clave {Key}";
+    public string Category => Difference.Kind switch { RowChangeKind.Added => "Añadida", RowChangeKind.Removed => "Eliminada", RowChangeKind.Modified => "Modificada", _ => "Desconocida" };
+    public string Key => Preview(Format(Difference.Key));
+    public string Before => Preview(Snapshot(Difference.Before));
+    public string After => Preview(Snapshot(Difference.After));
+    public string Details => $"Clave: {Format(Difference.Key)}\nAntes:\n{Snapshot(Difference.Before)}\nDespués:\n{Snapshot(Difference.After)}";
+    private static string Snapshot(IReadOnlyDictionary<string, object?>? values) => values == null ? "(fila ausente)" :
+        string.Join("\n", values.Select(v => $"{Format(v.Key)}: {Format(v.Value)}"));
+    private static string Preview(string value) => value.Length <= 240 ? value : value[..240] + "… [vista abreviada; selecciona la fila]";
+    public static string Format(object? value) => value switch
+    {
+        null => "NULL",
+        string text => "\"" + string.Concat(text.Select(c => c switch
+        {
+            '"' => "\\\"", '\\' => "\\\\", '\n' => "\\n", '\r' => "\\r", '\t' => "\\t",
+            _ when char.IsControl(c) || c is '\u2028' or '\u2029' or >= '\u202a' and <= '\u202e' or >= '\u2066' and <= '\u2069' => "\\u" + ((int)c).ToString("X4", CultureInfo.InvariantCulture),
+            _ => c.ToString()
+        })) + "\"",
+        DateTime date => date.ToString("O", CultureInfo.InvariantCulture),
+        DateTimeOffset date => date.ToString("O", CultureInfo.InvariantCulture),
+        IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
+        _ => value.ToString() ?? "(valor desconocido)"
+    };
+}
+
+/// <summary>Retains one bounded page. Source changes discard the result and queue workspace cleanup.</summary>
+public sealed class DiffReviewViewModel : ObservableModel, IAsyncDisposable
+{
+    public const int PageSize = 50;
+    private RowDiffSession? session;
+    private DiffCursor? next;
+    private CancellationTokenSource? cancellation;
+    private Task active = Task.CompletedTask, cleanup = Task.CompletedTask;
+    private long revision;
+    private bool closed;
+    private DifferenceRow? selectedRow;
+    public bool IsBusy { get; private set; }
+    public bool CanCancel => IsBusy && cancellation is { IsCancellationRequested: false };
+    public bool CanNext => !IsBusy && session != null && next != null;
+    public bool CanPrevious => !IsBusy && session != null && Rows.Count > 0 && Rows[0].Difference.Position > 1;
+    public IReadOnlyList<DifferenceRow> Rows { get; private set; } = Array.Empty<DifferenceRow>();
+    public DifferenceRow? SelectedRow { get => selectedRow; set { selectedRow = value; Refresh(nameof(SelectedRow), nameof(Details)); } }
+    public string Details => SelectedRow?.Details ?? "Selecciona una fila para ver sus valores completos. NULL, cadena vacía y fila ausente se distinguen.";
+    public string Status { get; private set; } = "Diff inicial: solo tablas DuckDB planas compatibles. Los demás formatos permiten revisar esquema y clave.";
+    public string Counts { get; private set; } = "Desconocidas: sin evaluar. No hay conteos fiables todavía.";
+    public string PageLabel { get; private set; } = "Sin página";
+    public DiffSummary? Summary => session?.Summary;
+
+    public Task StartAsync(DatasetSchema left, DatasetSchema right, KeyMapping keys)
+    {
+        if (closed || IsBusy) return Task.CompletedTask;
+        Invalidate(); IsBusy = true; cancellation = new(); RefreshAll();
+        return active = CreateAsync(left, right, keys, revision, cancellation.Token);
+    }
+    private async Task CreateAsync(DatasetSchema left, DatasetSchema right, KeyMapping keys, long version, CancellationToken token)
+    {
+        RowDiffSession? candidate = null;
+        var reportStages = 1;
+        try
+        {
+            await cleanup;
+            Status = "Revalidando fuentes y claves…"; RefreshAll();
+            var progress = new Progress<DiffStage>(stage =>
+            {
+                if (Volatile.Read(ref reportStages) == 0 || version != revision || !IsBusy || token.IsCancellationRequested) return;
+                Status = stage switch { DiffStage.Validating => "Revalidando fuentes y claves…", DiffStage.Materializing => "Calculando y guardando diferencias locales…", _ => "Leyendo primera página…" };
+                Notify(nameof(Status));
+            });
+            candidate = await RowDiffSession.CreateAsync(left, right, keys, token, progress);
+            var page = await candidate.ReadPageAsync(size: PageSize, token: token);
+            token.ThrowIfCancellationRequested();
+            if (version != revision) return;
+            Interlocked.Exchange(ref reportStages, 0);
+            session = candidate; candidate = null;
+            Counts = $"Añadidas: {session.Summary.Added} · Eliminadas: {session.Summary.Removed} · Modificadas: {session.Summary.Modified} · Desconocidas: 0 (contrato admitido)";
+            ApplyPage(page);
+            Status = "Resultado local estable. Texto binario; NaN=NaN; timestamps con zona por instante UTC. Sin conversiones ni tolerancias.";
+        }
+        catch (OperationCanceledException) { if (version == revision) Status = "Comparación cancelada. No se entrega un resultado parcial."; }
+        catch (AmbiguousKeyException) { if (version == revision) Status = "Desconocido: las claves han cambiado o son ambiguas. Recarga y valida; comparación bloqueada."; }
+        catch (Exception ex) when (InputError.IsExpected(ex)) { if (version == revision) Status = "Desconocido: " + InputError.Message(ex); }
+        finally
+        {
+            Interlocked.Exchange(ref reportStages, 0);
+            try { if (candidate != null) await Task.Run(async () => await candidate.DisposeAsync()); }
+            finally { IsBusy = false; cancellation?.Dispose(); cancellation = null; RefreshAll(); }
+        }
+    }
+    public Task NextAsync() => ReadAsync(next);
+    public Task PreviousAsync() => CanPrevious ? ReadAsync(new(session!.Id, Math.Max(0, Rows[0].Difference.Position - 1 - PageSize))) : Task.CompletedTask;
+    private Task ReadAsync(DiffCursor? cursor)
+    {
+        if (closed || IsBusy || session == null || cursor == null) return Task.CompletedTask;
+        IsBusy = true; cancellation = new(); RefreshAll();
+        return active = ReadPageAsync(session, cursor, revision, cancellation.Token);
+    }
+    private async Task ReadPageAsync(RowDiffSession result, DiffCursor cursor, long version, CancellationToken token)
+    {
+        try
+        {
+            Status = "Leyendo página…"; Notify(nameof(Status));
+            var page = await result.ReadPageAsync(cursor, PageSize, token);
+            token.ThrowIfCancellationRequested();
+            if (version == revision) { ApplyPage(page); Status = "Página cargada desde el resultado local estable."; }
+        }
+        catch (OperationCanceledException) { if (version == revision) Status = "Página cancelada; se conserva la página anterior. Puedes reintentar."; }
+        catch (Exception ex) when (InputError.IsExpected(ex)) { if (version == revision) Status = InputError.Message(ex); }
+        finally { IsBusy = false; cancellation?.Dispose(); cancellation = null; RefreshAll(); }
+    }
+    private void ApplyPage(DiffPage page)
+    {
+        Rows = page.Rows.Select(row => new DifferenceRow(row)).ToArray(); next = page.Next; SelectedRow = null;
+        PageLabel = Rows.Count == 0 ? "Sin diferencias" : $"{Rows[0].Difference.Position}–{Rows[^1].Difference.Position} de {session!.Summary.Total} (máximo {PageSize} en pantalla)";
+    }
+    public void Cancel() { cancellation?.Cancel(); Notify(nameof(CanCancel)); }
+    public void Invalidate()
+    {
+        revision++; Cancel(); Rows = Array.Empty<DifferenceRow>(); SelectedRow = null; next = null;
+        Counts = "Desconocidas: sin evaluar. La selección cambió; vuelve a comparar."; PageLabel = "Sin página";
+        Status = "Diff inicial: solo tablas DuckDB planas compatibles. Se revalidan entradas al comparar.";
+        if (session is { } old)
+        {
+            session = null; var prior = cleanup;
+            cleanup = Task.Run(async () => { await prior; await old.DisposeAsync(); });
+        }
+        RefreshAll();
+    }
+    public async ValueTask DisposeAsync()
+    {
+        closed = true; Invalidate(); await active; await cleanup;
+    }
+    private void RefreshAll() => Refresh(nameof(IsBusy), nameof(CanCancel), nameof(CanNext), nameof(CanPrevious), nameof(Rows), nameof(Status), nameof(Counts), nameof(PageLabel), nameof(Summary));
+}

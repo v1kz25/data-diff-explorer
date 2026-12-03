@@ -21,7 +21,7 @@ El issue #1 aporta un PoC de consola aislado en `spikes/duckdb-readonly`. El #2 
 
 ## Tests y comandos
 
-El #6 añade lectores Core para los cuatro formatos; ver [contrato y pruebas](LOCAL_READERS.md). Preparación con red: `scripts/dev.ps1 prepare` restaura, compila ReaderSetup e instala/verifica SQLite en la caché del repositorio. Test/run/publish usan exclusivamente assets preparados. La publicación local incluye el binario SQLite verificado. La UI del #7 integra los cuatro lectores para seleccionar fuentes y validar esquema/clave; consultar [flujo y smoke](DATASET_SELECTION.md). El diff de filas aún no está conectado (#8).
+El #6 añade lectores Core para los cuatro formatos; ver [contrato y pruebas](LOCAL_READERS.md). Preparación con red: `scripts/dev.ps1 prepare` restaura, compila ReaderSetup e instala/verifica SQLite en la caché del repositorio. Test/run/publish usan exclusivamente assets preparados. La publicación local incluye el binario SQLite verificado. La UI del #7 integra los cuatro lectores para seleccionar fuentes y validar esquema/clave; consultar [flujo y smoke](DATASET_SELECTION.md). El #8 conecta la [revisión paginada](DIFF_REVIEW.md) exclusivamente a tablas DuckDB planas compatibles, sin ampliar lectores ni añadir dependencias.
 
 El #4 incorpora `RowDiffSession` en Core, sin cambios de interfaz. Ver [contrato, tests, mediciones y reproducción](ROW_DIFF.md). La suite completa pasa 25 tests; no requiere prueba manual de GUI para este issue.
 

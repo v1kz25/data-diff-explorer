@@ -1,0 +1,20 @@
+{
+  "rowsPerTable": 1000000,
+  "tables": 2,
+  "inputBytes": 9711616,
+  "creationMs": 1908.7868,
+  "twentyPagesOfFiftyMs": 81.537,
+  "retainedRows": 50,
+  "baselineResidentBytes": 75165696,
+  "sampledResidentBytes": 306360320,
+  "sampledPrivateBytes": 267956224,
+  "sampledManagedBytes": 7636000,
+  "samplePeriodMs": 20,
+  "inputUnchanged": true,
+  "os": "Microsoft Windows NT 10.0.26300.0",
+  "runtime": ".NET 10.0.15",
+  "logicalProcessors": 12,
+  "availableMemoryBytes": 25676767232,
+  "limitation": "testhost process includes fixture generation and other tests; viewmodel only, no rendering; sampled peaks may be missed",
+  "measuredDate": "2026-12-03"
+}

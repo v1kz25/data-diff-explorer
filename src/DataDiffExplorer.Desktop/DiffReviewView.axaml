@@ -1,0 +1,39 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:DataDiffExplorer.Desktop" x:Class="DataDiffExplorer.Desktop.DiffReviewView"
+             x:DataType="local:DiffReviewViewModel">
+  <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto,170" RowSpacing="10" Margin="16">
+    <TextBlock Text="Revisa las diferencias." FontSize="26" FontWeight="SemiBold" />
+    <TextBlock Grid.Row="1" Text="{Binding Counts}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+    <TextBlock Grid.Row="2" Text="{Binding Status}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+    <StackPanel Grid.Row="3" Spacing="6">
+      <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="6" AutomationProperties.Name="Operación en curso, sin porcentaje estimado" />
+      <Grid ColumnDefinitions="100,160,*,*" ColumnSpacing="10" Margin="12,0">
+        <TextBlock Text="Categoría" FontWeight="Bold" /><TextBlock Grid.Column="1" Text="Clave" FontWeight="Bold" />
+        <TextBlock Grid.Column="2" Text="Antes (vista previa)" FontWeight="Bold" /><TextBlock Grid.Column="3" Text="Después (vista previa)" FontWeight="Bold" />
+      </Grid>
+    </StackPanel>
+    <ListBox Grid.Row="4" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow, Mode=TwoWay}" AutomationProperties.Name="Página de diferencias, selecciona una fila para detalle"
+             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+      <ListBox.Styles>
+        <Style Selector="ListBoxItem"><Setter Property="HorizontalContentAlignment" Value="Stretch" /></Style>
+      </ListBox.Styles>
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="local:DifferenceRow">
+          <Grid ColumnDefinitions="100,160,*,*" ColumnSpacing="10" Margin="0,6">
+            <TextBlock Text="{Binding Category}" TextWrapping="Wrap" /><TextBlock Grid.Column="1" Text="{Binding Key}" TextWrapping="Wrap" />
+            <TextBlock Grid.Column="2" Text="{Binding Before}" TextWrapping="Wrap" MaxHeight="110" TextTrimming="CharacterEllipsis" />
+            <TextBlock Grid.Column="3" Text="{Binding After}" TextWrapping="Wrap" MaxHeight="110" TextTrimming="CharacterEllipsis" />
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <StackPanel Grid.Row="5" Orientation="Horizontal" Spacing="10">
+      <Button Content="Anterior" Click="Previous" IsEnabled="{Binding CanPrevious}" />
+      <Button Content="Siguiente" Click="Next" IsEnabled="{Binding CanNext}" />
+      <Button Content="Cancelar operación" Click="Cancel" IsEnabled="{Binding CanCancel}" />
+      <TextBlock Text="{Binding PageLabel}" VerticalAlignment="Center" TextWrapping="Wrap" />
+    </StackPanel>
+    <TextBox Grid.Row="6" Text="{Binding Details, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
+             ScrollViewer.VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Detalle completo de la fila seleccionada" />
+  </Grid>
+</UserControl>
