@@ -84,16 +84,16 @@ public sealed class SchemaKeyTests
     public async Task ViewModelRequiresExplicitKeysAndWarnsAboutDuplicates()
     {
         using var fixture = new Fixture("CREATE TABLE a(id BIGINT); INSERT INTO a VALUES(1),(1); CREATE TABLE b(id BIGINT); INSERT INTO b VALUES(1),(2);");
-        var model = new MainWindowViewModel(new LocalDuckDbReader());
-        await model.OpenAsync(fixture.Path); await model.SelectTableAsync(new("main", "a"), false);
-        await model.OpenAsync(fixture.Path, true); await model.SelectTableAsync(new("main", "b"), true);
+        var model = new MainWindowViewModel(new LocalSourceReader());
+        model.Left.PathText = fixture.Path; await model.Left.LoadAsync(); await model.Left.SelectTableAsync(new("main", "a"));
+        model.Right.PathText = fixture.Path; await model.Right.LoadAsync(); await model.Right.SelectTableAsync(new("main", "b"));
         Assert.IsFalse(model.CanValidate);
-        model.LeftKey = model.LeftColumns.Single(); model.RightKey = model.RightColumns.Single();
+        model.Left.SelectedKey = model.Left.Columns.Single(); model.Right.SelectedKey = model.Right.Columns.Single();
         Assert.IsTrue(model.CanValidate);
         await model.ValidateAsync(); Assert.IsTrue(model.Status.Contains("ADVERTENCIA", StringComparison.Ordinal));
         Assert.IsTrue(model.Status.Contains("bloqueada", StringComparison.Ordinal));
         // Replacing a source invalidates the old mapping and results.
-        await model.OpenAsync(fixture.Path); Assert.IsFalse(model.CanValidate); Assert.IsNull(model.LeftKey);
+        await model.Left.LoadAsync(); Assert.IsFalse(model.CanValidate); Assert.IsNull(model.Left.SelectedKey);
     }
 
     private sealed class Fixture : IDisposable

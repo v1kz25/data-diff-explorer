@@ -15,7 +15,8 @@ Hay un [PoC aislado del issue #1](DUCKDB_SPIKE.md), una ventana básica del #2, 
 - Base #2: aplicación mínima Avalonia con consulta read-only de metadatos DuckDB
 - #3: comparación de esquemas y claves comprobada, incluido smoke manual
 - #4: núcleo de diff paginado DuckDB con cancelación y snapshot local verificado
-- #6: lectores Core de los cuatro formatos con límites explícitos; integración visual pendiente de #7
+- #6: lectores Core de los cuatro formatos con límites explícitos
+- #7: selección visual de formatos/tablas, tipos CSV confirmados y claves explícitas con bloqueo de ambigüedad
 
 ## Principio de alcance
 
