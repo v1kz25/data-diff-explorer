@@ -27,6 +27,8 @@ El #4 incorpora `RowDiffSession` en Core, sin cambios de interfaz. Ver [contrato
 
 El #9 añade [informe JSON local](LOCAL_REPORT.md), sin nuevas dependencias. Se exporta únicamente desde un snapshot válido y completo; el destino se escribe por páginas, sin sobrescribir entradas ni archivos existentes. Los tests golden/Unicode/cultura, cancelación, límites y carrera de destino usan fixtures sintéticos. Los números de pruebas de #2/#3/#4 conservados debajo son históricos.
 
+El #10 añade [CI Windows y corpus de regresión](CI.md). `scripts/ci.ps1` es el mismo punto de entrada local y de GitHub: prepara herramientas, compila con analizadores SDK 10.0 y avisos como errores, ejecuta tests con TRX/resumen y verifica una publicación self-contained local. No sube binarios, datasets ni artefactos y no hace releases.
+
 Validación #3: código y 13 tests correctos. El 01/12/2026 el usuario completó el smoke manual: apertura de a.duckdb/b.duckdb, selección explícita de main.data/id, claves únicas y completas, esquemas compatibles con columnas reordenadas, e invalidación al reabrir una fuente. Las capturas mostraron el resultado esperado y el usuario confirmó que también funcionó el reinicio de selección. La automatización anterior no había logrado rellenar el selector nativo; ese bloqueo queda resuelto por la prueba manual. No se publican las capturas del escritorio.
 
 Reproducción del smoke con los fixtures sintéticos del spike:
@@ -75,7 +77,7 @@ Comandos verificados del spike desde la raíz, en PowerShell:
 ./spikes/duckdb-readonly/run.ps1 -Rows 5000000
 ```
 
-El runner falla con código distinto de cero si un caso no cumple lo esperado y guarda evidencia en `artifacts/runs`. Las entradas son exclusivamente sintéticas; se generan por ejecución y se conservan. No se ha configurado CI.
+El runner del spike falla con código distinto de cero si un caso no cumple lo esperado y guarda evidencia en `artifacts/runs`. Las entradas son exclusivamente sintéticas; se generan por ejecución y se conservan. El CI del #10 ejecuta el corpus de la aplicación; no vuelve a ejecutar automáticamente todo el spike histórico.
 
 ## Gitflow
 

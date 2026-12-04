@@ -40,6 +40,7 @@ El [#6](docs/LOCAL_READERS.md) incorpora lectores Core para CSV/Parquet/SQLite/D
 - Ver [roadmap](docs/ROADMAP.md), [guía de desarrollo](docs/DEVELOPMENT.md) y [AGENTS.md](AGENTS.md).
 - El punto de entrada son los GitHub Issues, no implementar el MVP de golpe.
 - Desarrollo principalmente desde Windows 11; sin infraestructura de pago. Preparación: `./scripts/dev.ps1 prepare`; tests: `./scripts/dev.ps1 test`; ventana: `./scripts/dev.ps1 run`.
+- [CI y corpus de regresión](docs/CI.md): `./scripts/ci.ps1` prepara herramientas, analiza, ejecuta tests sintéticos y comprueba la publicación local. GitHub usa únicamente runner Windows estándar del repositorio público, sin subir artefactos.
 
 ## Riesgos
 
