@@ -10,4 +10,5 @@
     <ProjectReference Include="../../src/DataDiffExplorer.Core/DataDiffExplorer.Core.csproj" />
     <ProjectReference Include="../../src/DataDiffExplorer.Desktop/DataDiffExplorer.Desktop.csproj" />
   </ItemGroup>
+  <ItemGroup><Content Include="Fixtures/*.json" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
 </Project>

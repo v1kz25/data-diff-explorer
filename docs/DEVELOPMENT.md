@@ -25,6 +25,8 @@ El #6 añade lectores Core para los cuatro formatos; ver [contrato y pruebas](LO
 
 El #4 incorpora `RowDiffSession` en Core, sin cambios de interfaz. Ver [contrato, tests, mediciones y reproducción](ROW_DIFF.md). La suite completa pasa 25 tests; no requiere prueba manual de GUI para este issue.
 
+El #9 añade [informe JSON local](LOCAL_REPORT.md), sin nuevas dependencias. Se exporta únicamente desde un snapshot válido y completo; el destino se escribe por páginas, sin sobrescribir entradas ni archivos existentes. Los tests golden/Unicode/cultura, cancelación, límites y carrera de destino usan fixtures sintéticos. Los números de pruebas de #2/#3/#4 conservados debajo son históricos.
+
 Validación #3: código y 13 tests correctos. El 01/12/2026 el usuario completó el smoke manual: apertura de a.duckdb/b.duckdb, selección explícita de main.data/id, claves únicas y completas, esquemas compatibles con columnas reordenadas, e invalidación al reabrir una fuente. Las capturas mostraron el resultado esperado y el usuario confirmó que también funcionó el reinicio de selección. La automatización anterior no había logrado rellenar el selector nativo; ese bloqueo queda resuelto por la prueba manual. No se publican las capturas del escritorio.
 
 Reproducción del smoke con los fixtures sintéticos del spike:

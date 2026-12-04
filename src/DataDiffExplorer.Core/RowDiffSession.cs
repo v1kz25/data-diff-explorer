@@ -13,6 +13,7 @@ public sealed record DiffCursor(Guid SessionId, long After);
 public sealed record RowDifference(long Position, RowChangeKind Kind, object Key,
     IReadOnlyDictionary<string, object?>? Before, IReadOnlyDictionary<string, object?>? After);
 public sealed record DiffPage(IReadOnlyList<RowDifference> Rows, DiffCursor? Next);
+public sealed record DiffSourceEvidence(TableReference Table, string Key, KeyQuality Quality, IReadOnlyList<ColumnSchema> Columns);
 public sealed class AmbiguousKeyException(KeyValidation quality) : InvalidOperationException("Hay claves ausentes o duplicadas; no se puede generar un diff fiable.")
 {
     public KeyValidation Quality { get; } = quality;
@@ -30,13 +31,25 @@ public sealed class RowDiffSession : IAsyncDisposable
     private bool disposed;
     public Guid Id { get; } = Guid.NewGuid();
     public DiffSummary Summary { get; }
+    public DiffSourceEvidence LeftEvidence { get; }
+    public DiffSourceEvidence RightEvidence { get; }
+    public SchemaReport SchemaChanges { get; }
+    private readonly string leftPath, rightPath;
     // Diagnostics only: this private directory must never be treated as an input or a durable project.
     public string WorkingDirectory => workspace.DirectoryPath;
 
-    private RowDiffSession(DiffWorkspace work, DatasetSchema left, DatasetSchema right, DiffSummary summary)
+    private RowDiffSession(DiffWorkspace work, DatasetSchema left, DatasetSchema right, KeyMapping keys, KeyValidation quality, DiffSummary summary)
     {
         workspace = work; leftColumns = left.Columns.ToArray(); rightColumns = right.Columns.ToArray(); Summary = summary;
+        leftPath = Path.GetFullPath(left.Source.Path); rightPath = Path.GetFullPath(right.Source.Path);
+        LeftEvidence = new(left.Source.Table, keys.LeftColumn, quality.Left, Array.AsReadOnly(leftColumns.ToArray()));
+        RightEvidence = new(right.Source.Table, keys.RightColumn, quality.Right, Array.AsReadOnly(rightColumns.ToArray()));
+        var changes = SchemaComparisonService.Compare(left, right);
+        SchemaChanges = changes with { Changes = Array.AsReadOnly(changes.Changes.ToArray()) };
     }
+
+    internal bool IsProtectedReportPath(string path) => new[] { leftPath, rightPath }.Contains(path, StringComparer.OrdinalIgnoreCase) ||
+        path.StartsWith(WorkingDirectory + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
 
     public static Task<RowDiffSession> CreateAsync(DatasetSchema left, DatasetSchema right, KeyMapping mapping,
         CancellationToken token = default, IProgress<DiffStage>? progress = null) => Task.Run(() =>
@@ -84,7 +97,7 @@ public sealed class RowDiffSession : IAsyncDisposable
             command.CommandText = "SELECT count(*) FILTER(WHERE kind='Added'),count(*) FILTER(WHERE kind='Removed'),count(*) FILTER(WHERE kind='Modified') FROM diff_rows";
             using var cancel = token.Register(command.Cancel);
             using var reader = command.ExecuteReader(); reader.Read();
-            var session = new RowDiffSession(work, left, right, new(reader.GetInt64(0), reader.GetInt64(1), reader.GetInt64(2)));
+            var session = new RowDiffSession(work, left, right, mapping, quality, new(reader.GetInt64(0), reader.GetInt64(1), reader.GetInt64(2)));
             token.ThrowIfCancellationRequested();
             progress?.Report(DiffStage.Ready);
             return session;

@@ -1,7 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="using:DataDiffExplorer.Desktop" x:Class="DataDiffExplorer.Desktop.DiffReviewView"
              x:DataType="local:DiffReviewViewModel">
-  <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto,170" RowSpacing="10" Margin="16">
+  <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto,170" RowSpacing="10" Margin="16">
     <TextBlock Text="Revisa las diferencias." FontSize="26" FontWeight="SemiBold" />
     <TextBlock Grid.Row="1" Text="{Binding Counts}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
     <TextBlock Grid.Row="2" Text="{Binding Status}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
@@ -33,7 +33,11 @@
       <Button Content="Cancelar operación" Click="Cancel" IsEnabled="{Binding CanCancel}" />
       <TextBlock Text="{Binding PageLabel}" VerticalAlignment="Center" TextWrapping="Wrap" />
     </StackPanel>
-    <TextBox Grid.Row="6" Text="{Binding Details, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
+    <Grid Grid.Row="6" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+      <TextBox Text="{Binding ExportPath, Mode=TwoWay}" PlaceholderText="Ruta local de informe nuevo .json (incluye valores del diff)" IsEnabled="{Binding !IsBusy}" AutomationProperties.Name="Ruta del nuevo informe JSON, no se sobrescribe" />
+      <Button Grid.Column="1" Content="Exportar JSON" Click="Export" IsEnabled="{Binding CanExport}" />
+    </Grid>
+    <TextBox Grid.Row="7" Text="{Binding Details, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
              ScrollViewer.VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Detalle completo de la fila seleccionada" />
   </Grid>
 </UserControl>
