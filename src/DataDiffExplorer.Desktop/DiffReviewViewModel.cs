@@ -17,6 +17,7 @@ public sealed record DifferenceRow(RowDifference Difference)
     public static string Format(object? value) => value switch
     {
         null => "NULL",
+        DateOnly date => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
         string text => "\"" + string.Concat(text.Select(c => c switch
         {
             '"' => "\\\"", '\\' => "\\\\", '\n' => "\\n", '\r' => "\\r", '\t' => "\\t",
@@ -41,6 +42,7 @@ public sealed class DiffReviewViewModel : ObservableModel, IAsyncDisposable
     private long revision;
     private bool closed;
     private DifferenceRow? selectedRow;
+    private string exportPath = "";
     public bool IsBusy { get; private set; }
     public bool CanCancel => IsBusy && cancellation is { IsCancellationRequested: false };
     public bool CanNext => !IsBusy && session != null && next != null;
@@ -52,6 +54,38 @@ public sealed class DiffReviewViewModel : ObservableModel, IAsyncDisposable
     public string Counts { get; private set; } = "Desconocidas: sin evaluar. No hay conteos fiables todavía.";
     public string PageLabel { get; private set; } = "Sin página";
     public DiffSummary? Summary => session?.Summary;
+    public string ExportPath { get => exportPath; set { exportPath = value ?? ""; Refresh(nameof(ExportPath), nameof(CanExport)); } }
+    public bool CanExport => !closed && !IsBusy && session != null && !string.IsNullOrWhiteSpace(ExportPath);
+    public Task ExportAsync()
+    {
+        if (!CanExport) return Task.CompletedTask;
+        IsBusy = true; cancellation = new(); RefreshAll();
+        return active = WriteReportAsync(session!, ExportPath, revision, cancellation.Token);
+    }
+    private async Task WriteReportAsync(RowDiffSession result, string path, long version, CancellationToken token)
+    {
+        var reporting = 1;
+        try
+        {
+            Status = $"Exportando JSON local completo (máximo {LocalReportExporter.MaxRows} diferencias y 256 MiB)…"; Notify(nameof(Status));
+            var progress = new Progress<long>(rows =>
+            {
+                if (Volatile.Read(ref reporting) != 0 && version == revision && !token.IsCancellationRequested)
+                { Status = $"Exportando: {rows} de {result.Summary.Total} diferencias…"; Notify(nameof(Status)); }
+            });
+            await LocalReportExporter.ExportAsync(result, path, token, progress);
+            Interlocked.Exchange(ref reporting, 0);
+            if (version == revision) Status = "Informe JSON guardado completo. Incluye los valores del diff; compártelo solo cuando tú lo decidas.";
+        }
+        catch (OperationCanceledException) { if (version == revision) Status = "Exportación cancelada; no se publica un informe parcial."; }
+        catch (Exception ex) when (InputError.IsExpected(ex))
+        {
+            if (version == revision) Status = "No se pudo exportar. " + (ex is IOException
+                ? "El destino ya existe, está bloqueado, no es escribible o supera el límite de tamaño. Elige un archivo nuevo local; no se sobrescribe."
+                : InputError.Message(ex));
+        }
+        finally { Interlocked.Exchange(ref reporting, 0); IsBusy = false; cancellation?.Dispose(); cancellation = null; RefreshAll(); }
+    }
 
     public Task StartAsync(DatasetSchema left, DatasetSchema right, KeyMapping keys)
     {
@@ -136,5 +170,5 @@ public sealed class DiffReviewViewModel : ObservableModel, IAsyncDisposable
     {
         closed = true; Invalidate(); await active; await cleanup;
     }
-    private void RefreshAll() => Refresh(nameof(IsBusy), nameof(CanCancel), nameof(CanNext), nameof(CanPrevious), nameof(Rows), nameof(Status), nameof(Counts), nameof(PageLabel), nameof(Summary));
+    private void RefreshAll() => Refresh(nameof(IsBusy), nameof(CanCancel), nameof(CanNext), nameof(CanPrevious), nameof(Rows), nameof(Status), nameof(Counts), nameof(PageLabel), nameof(Summary), nameof(CanExport));
 }

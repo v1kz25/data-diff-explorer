@@ -18,6 +18,7 @@ Hay un [PoC aislado del issue #1](DUCKDB_SPIKE.md), una ventana básica del #2, 
 - #6: lectores Core de los cuatro formatos con límites explícitos
 - #7: selección visual de formatos/tablas, tipos CSV confirmados y claves explícitas con bloqueo de ambigüedad
 - #8: revisión paginada DuckDB, detalle, progreso y cancelación; otros formatos aún sin diff integrado
+- #9: informe JSON local reproducible desde el snapshot validado, sin sobrescritura y con límites explícitos
 
 ## Principio de alcance
 

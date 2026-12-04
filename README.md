@@ -16,6 +16,8 @@ La ventana permite seleccionar explícitamente CSV/Parquet/SQLite/DuckDB locales
 
 El [núcleo de diff #4](docs/ROW_DIFF.md) clasifica altas/bajas/modificaciones y conserva un resultado local para devolver páginas repetibles, con cancelación y entradas read-only. La [revisión visual #8](docs/DIFF_REVIEW.md) muestra hasta 50 diferencias, detalle y navegación anterior/siguiente. Solo tablas DuckDB planas están integradas en el diff por ahora; se rechazan tipos/columnas incompatibles y claves ambiguas.
 
+El [informe local #9](docs/LOCAL_REPORT.md) exporta el snapshot validado a JSON, con resumen, esquema, evidencia de claves y valores antes/después. Admite hasta 100.000 diferencias y 256 MiB, sin sobrescribir ni truncar; no exporta rutas de entrada ni SQL.
+
 El [#6](docs/LOCAL_READERS.md) incorpora lectores Core para CSV/Parquet/SQLite/DuckDB, con catálogo, esquema, muestras acotadas y validación de clave. El [#7](docs/DATASET_SELECTION.md) los integra en la selección de la ventana. Su lectura no implica soporte de diff de filas para CSV/Parquet/SQLite; esa integración sigue pendiente.
 
 ## MVP previsto

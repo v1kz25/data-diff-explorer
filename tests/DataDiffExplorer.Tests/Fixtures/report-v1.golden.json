@@ -1,0 +1,32 @@
+{
+  "reportFormat": "data-diff-explorer/1",
+  "valueEncoding": "null or invariant string; native type is declared in columns",
+  "policy": "binary exact; NULL differs from empty; NaN=NaN; TIMESTAMPTZ by instant UTC",
+  "limits": { "maxRows": 100000, "maxBytes": 268435456, "maxColumnsPerSide": 32, "maxTextLength": 4096 },
+  "left": {
+    "tableSchema": "main", "tableName": "a", "key": "id",
+    "keyEvidence": { "rows": 2, "missingRows": 0, "duplicateGroups": 0 },
+    "columns": [
+      { "name": "id", "type": "BIGINT", "nullable": true },
+      { "name": "txt", "type": "VARCHAR", "nullable": true },
+      { "name": "n", "type": "DOUBLE", "nullable": true }
+    ]
+  },
+  "right": {
+    "tableSchema": "main", "tableName": "b", "key": "id",
+    "keyEvidence": { "rows": 2, "missingRows": 0, "duplicateGroups": 0 },
+    "columns": [
+      { "name": "txt", "type": "VARCHAR", "nullable": true },
+      { "name": "n", "type": "DOUBLE", "nullable": true },
+      { "name": "id", "type": "BIGINT", "nullable": true }
+    ]
+  },
+  "columnOrderChanged": true,
+  "schemaChanges": [],
+  "summary": { "added": 1, "removed": 1, "modified": 1, "unknown": 0 },
+  "rows": [
+    { "position": 1, "kind": "Modified", "key": "1", "before": { "id": "1", "n": "NaN", "txt": null }, "after": { "id": "1", "n": "NaN", "txt": "" } },
+    { "position": 2, "kind": "Removed", "key": "2", "before": { "id": "2", "n": "Infinity", "txt": "café \"x\"\n=1+1" }, "after": null },
+    { "position": 3, "kind": "Added", "key": "3", "before": null, "after": { "id": "3", "n": "-Infinity", "txt": "雪🚀" } }
+  ]
+}
