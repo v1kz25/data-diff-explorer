@@ -24,6 +24,8 @@ Desarrollo posterior a v0.1.0: el [#12](docs/SPECIAL_VALUES.md) añade BLOB acot
 
 El [#13](docs/PROFILES.md) añade en desarrollo perfiles JSON locales de comparación DuckDB: rutas relativas/absolutas, esquema/claves y SHA256, sin filas. Cargar no abre datasets; reejecutar exige validación nueva y elección explícita ante contenido cambiado. Forma parte de la próxima v0.2.0.
 
+El [#14](docs/FILTERED_REVIEW.md) añade filtros por categoría/columna, búsqueda literal VARCHAR y resúmenes filtrados sobre el snapshot completo. Navegación estable en ambas direcciones; exportación JSON completa explícita. Desarrollo para v0.2.0.
+
 ## MVP previsto
 
 - abrir localmente CSV/Parquet y tablas SQLite/DuckDB

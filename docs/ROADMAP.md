@@ -26,6 +26,8 @@ Hay un [PoC aislado del issue #1](DUCKDB_SPIKE.md), una ventana básica del #2, 
 
 - #13: perfiles locales DuckDB con evidencia de contenido y reejecución explícita; carga sin abrir fuentes, privacidad y cambios/versiones rechazados o elegidos de forma visible.
 
+- #14: filtros combinables y búsqueda literal acotada sobre el snapshot, resúmenes exactos y navegación bidireccional sin huecos; pruebas de un millón de filas y teclado.
+
 ## Principio de alcance
 
 No desarrollar simultáneamente los cuatro repositorios; comenzar por openapi-contract-lab y abrir los demás sólo cuando se decida.
