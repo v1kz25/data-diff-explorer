@@ -16,6 +16,7 @@ public partial class MainWindow : Window
         if (DataContext is MainWindowViewModel { CanCompare: true } model)
         { ReviewTabs.SelectedIndex = 1; await model.CompareAsync(); }
     }
+    internal void ShowDifferences() => ReviewTabs.SelectedIndex=1;
     private async void OnClosing(object? sender, WindowClosingEventArgs e)
     {
         if (closeAllowed) return;

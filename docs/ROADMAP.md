@@ -24,6 +24,8 @@ Hay un [PoC aislado del issue #1](DUCKDB_SPIKE.md), una ventana básica del #2, 
 
 - #12: equivalencia de valores especiales verificada, BLOB acotado y representación UTC; rechazos explícitos de precisión/rango/anidados, sin ampliar formatos de diff. Preparación v0.2.0.
 
+- #13: perfiles locales DuckDB con evidencia de contenido y reejecución explícita; carga sin abrir fuentes, privacidad y cambios/versiones rechazados o elegidos de forma visible.
+
 ## Principio de alcance
 
 No desarrollar simultáneamente los cuatro repositorios; comenzar por openapi-contract-lab y abrir los demás sólo cuando se decida.

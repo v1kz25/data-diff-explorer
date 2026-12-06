@@ -33,6 +33,8 @@ El #11 prepara un [candidato experimental local](EXPERIMENTAL_CANDIDATE.md). `sc
 
 El #12 define la [política y matriz de valores especiales](SPECIAL_VALUES.md): BLOB de hasta 4096 bytes separado del stream nativo, DECIMAL declarado hasta 28 dígitos, temporales finitos 0001–9999 y UTC explícito; exportación Base64/Z. Sin nuevas dependencias, sin ampliar formatos de diff ni controles de GUI. Validación local: 78/78 tests, 0 omitidos, build sin avisos/errores. La VM de v0.1.0 conserva su alcance histórico; estos binarios se distribuirán y validarán en #15.
 
+El #13 incorpora [perfiles locales y reejecución](PROFILES.md), inicialmente para DuckDB plano. Metadatos versionados/acotados, sin filas, carga sin abrir fuentes y reejecución con SHA256, validación nueva y handles de lectura durante la materialización. 94/94 tests y smoke GUI de guardado/carga/reinicio/reejecución 1/1/1, cierres 0 y hashes intactos. Sin dependencias nuevas ni configuración global. La distribución v0.2.0 sigue en #15.
+
 Validación #3: código y 13 tests correctos. El 01/12/2026 el usuario completó el smoke manual: apertura de a.duckdb/b.duckdb, selección explícita de main.data/id, claves únicas y completas, esquemas compatibles con columnas reordenadas, e invalidación al reabrir una fuente. Las capturas mostraron el resultado esperado y el usuario confirmó que también funcionó el reinicio de selección. La automatización anterior no había logrado rellenar el selector nativo; ese bloqueo queda resuelto por la prueba manual. No se publican las capturas del escritorio.
 
 Reproducción del smoke con los fixtures sintéticos del spike:
