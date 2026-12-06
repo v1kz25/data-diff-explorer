@@ -1,6 +1,6 @@
 # Candidato experimental local — issue #11 (en revisión)
 
-Este trabajo prepara el producto existente para revisar su distribución; **no aprueba una prerelease pública**, no crea tags, no añade LICENSE del proyecto ni avanza a #12. La preparación está en una rama feature/11 desde develop. La PR de release hacia main debe esperar los gates de abajo; esta PR de preparación va a develop y queda en borrador mientras haya prueba manual pendiente.
+Este trabajo prepara el producto existente para revisar su distribución; **no aprueba una prerelease pública**, no crea tags, no añade LICENSE del proyecto ni avanza a #12. La preparación está en una rama feature/11 desde develop. La PR de release hacia main debe esperar los gates de abajo; esta PR de preparación va a develop y queda en borrador mientras falten la decisión de licencia propia y la revisión final de redistribución.
 
 ## Qué contiene y qué soporta
 
@@ -50,9 +50,9 @@ Cierre con código 0; los 331 archivos conservan sus hashes, sin archivos adicio
 
 Regresiones de aplicación: **58/58 tests, 0 omitidos**, compilación/análisis/publish correctos en [CI de la PR #10](https://github.com/v1kz25/data-diff-explorer/actions/runs/47401489343) y [develop exacto del candidato](https://github.com/v1kz25/data-diff-explorer/actions/runs/47401847256). El empaquetado final se ejecutó localmente sin restore/red. No se han añadido tests que simulen un instalador o una máquina limpia inexistentes.
 
-## Prueba manual que falta en un Windows 11 limpio
+## Reproducir la prueba en Windows 11 limpio
 
-Se necesita otro Windows 11 x64 o entorno limpio sin SDK/.NET instalado; no se ha habilitado Windows Sandbox, instalado VM, cambiado Windows ni leído archivos privados. Probar como usuario normal, sin conexión una vez transferidos los dos ZIP:
+El smoke del candidato exacto se completó el 06/12/2026 en una VM Windows 11 creada para esta prueba, sin SDK/runtime adicional. Para reproducirlo, usar una cuenta normal y desconectar la red después de transferir los dos ZIP:
 
 1. Verificar el SHA256 del ZIP principal (PowerShell `Get-FileHash -Algorithm SHA256 <archivo>`), extraer completo en una carpeta nueva y abrir el `.exe` directamente. Registrar versión/build de Windows y cualquier error de dependencia/firma; no cambiar controles de seguridad para ocultar un fallo.
 2. Extraer aparte `synthetic-smoke-fixtures.zip`, de esta misma carpeta de revisión: 8 archivos sintéticos del spike, 5.728 bytes comprimidos; SHA256 `9C0171070E2221FBD4ED98DDE28021D4CA140C2256980C4E4BB79D59EABB3BC3`. Su inventario/hash individual está en `fixtures.json`. Estos ZIP de datos son auxiliares locales de la prueba, no parte del producto.
@@ -61,12 +61,41 @@ Se necesita otro Windows 11 x64 o entorno limpio sin SDK/.NET instalado; no se h
 5. Revisar SQLite (`a.sqlite`), Parquet (`a.parquet`, anidado solo metadatos) y CSV (`a.csv`, tipos sin confirmar bloquean clave/diff) sin afirmar diff de filas de esos formatos.
 6. Cerrar y volver a abrir. Registrar resultado, archivos auxiliares observados y hashes de entradas. El paquete debe seguir íntegro; las sesiones no persisten. No extrapolar a otro hardware/formato no probado.
 
+### Resultado real en la VM — 06/12/2026
+
+VM local con Windows 11 Enterprise Evaluation x64 es-ES, build 26300.9457, instalada desde la [ISO oficial de evaluación de Microsoft](https://www.microsoft.com/en-us/evalcenter/download-windows-11-enterprise). Host Windows 11 Home 10.0.26300, Ryzen 5 3600 (6 núcleos/12 procesadores lógicos), 25.676.767.232 bytes de RAM. Invitado: 6.144 MiB RAM, 3 CPU virtuales, disco dinámico de máximo 80 GiB, UEFI, Secure Boot y TPM 2.0; ambos últimos comprobados activos/listos dentro de Windows. Esta configuración describe el entorno probado, no un benchmark de la aplicación.
+
+Se instaló VirtualBox base 7.2.22r175245 (GPL-3.0-only) con autorización expresa: únicamente `VBoxApplication`, sin Extension Pack ni componentes de USB físico, red puente/host-only o Python del host. Instalador firmado por Oracle America, SHA256 contrastado con el [SHA256SUMS oficial](https://download.virtualbox.org/virtualbox/7.2.22/): `AFD0FF1656CBE04ED88CE619594AE021419D97CCE89FA9BDC443E9A963F1713F`. El MSI terminó con código 0, sin reinicio del host. La primera ejecución falló por faltar `common.cab`; se conservó el registro y se repitió correctamente con el archivo del mismo instalador. La evaluación de Windows dura 90 días y no exigió pago/clave; no proporciona una licencia permanente de la VM.
+
+ISO: 8.228.114.432 bytes, SHA256 local `8F344BEAA1C84646534E35F416B2086F6BEF54E521C09A997DC326A330E4C584`. Identifica la descarga recibida por HTTPS; no se encontró un checksum publicado por Microsoft para contrastarlo independientemente. No se desactivaron Hyper-V/VBS ni controles del host. VirtualBox usó NEM/Hyper-V: el primer arranque con 4 CPU quedó en UEFI; con 3 alcanzó Windows Setup. Hay un [incidente upstream similar](https://github.com/VirtualBox/virtualbox/issues/799), sin afirmar haber demostrado la causa. Se retiraron los bloques `LabConfig/Bypass*Check` de la copia local de la plantilla de Oracle, conservando su cabecera GPL; no se omitieron requisitos de Windows 11.
+
+No se instalaron SDK, runtime adicional, VC++ redistribuible ni Guest Additions en el invitado. La línea base comprobó ausentes `Program Files\dotnet`, `System32\vcruntime140.dll` y Guest Additions. La red virtual se desconectó antes de terminar Windows Setup y permaneció desconectada durante todo el smoke. Medio virtual de solo lectura con el ZIP exacto y los ocho fixtures; sin carpetas compartidas, portapapeles compartido ni archivos privados. La cuenta y sus credenciales son sintéticas y quedan únicamente en `.tools/vm-validation`, ignorado por Git.
+
+La plantilla había dejado el teclado en en-US pese al idioma español y el autologon inicial caducó. Se corrigieron teclado e inicio automático de la cuenta de prueba, a petición del usuario, usando el entorno Windows PE de esa misma ISO y una copia independiente del disco: el original se conserva. El intento previo de montar la copia desde el host no se ejecutó al cancelarse UAC. La vía final no requirió elevar el host ni reinstalar Windows. Se usó tableta USB virtual (sin passthrough físico) y el teclado software de VirtualBox para controlar la GUI, sin añadir Guest Additions. Son ajustes del laboratorio, no requisitos ni cambios del producto.
+
+| Comprobación en el candidato exacto | Resultado observado |
+| --- | --- |
+| Arranque como usuario normal | `isElevated=false`; runtime `coreclr.dll` y Skia/HarfBuzz desde `C:\DDE-Validation\App` |
+| DuckDB `a`/`b`, `main.data`, `id` explícito | Claves únicas/completas, esquemas compatibles y aviso de orden de columnas distinto |
+| Diff y detalle | 1 añadida (4), 1 eliminada (3), 1 modificada (2), 0 desconocidas; NULL frente a cadena vacía distinguido |
+| Exportación JSON | Informe completo en ruta nueva; claves 2/3/4, fecha `2026-01-02`, instante `2026-01-02T10:00:00.0000000Z`, lados ausentes null |
+| Repetir destino | Error visible de destino existente; no se anuncia sobrescritura. No se tomó un hash del JSON antes/después de este reintento |
+| SQLite | Catálogo/esquema de `a.sqlite` y advertencia de afinidad, completamente offline |
+| Parquet | `a.parquet`, `file.data`, incluido `nested · STRUCT("label" VARCHAR, items BIGINT[])`; solo metadatos |
+| CSV | `a.csv` leído como texto; clave/diff bloqueados hasta confirmar tipos, sin inferencia automática |
+| Cierre/reapertura | Cierre con código 0; nuevo proceso tras reiniciar la VM, con archivos/tablas/claves vacíos |
+| Integridad | 8 entradas idénticas antes/después y coincidentes con `fixtures.json`; 331 archivos del paquete idénticos y coincidentes con el manifiesto/hash del ZIP exacto; sin archivos adicionales en ambas carpetas |
+
+El observador usó PowerShell/.NET Framework incluido en Windows para hashes/inventarios, registró la elevación del token y envió únicamente evidencia sintética por el puerto serie virtual; no instaló el SDK ni proporcionó el runtime moderno al producto. Registros privados: `.tools/vm-validation/completed-first-session-serial.jsonl` y `verified-first-session.json`. Se comprobó el manifiesto del paquete incluyendo su hash externo, no solo igualdad antes/después. La evidencia read-only se complementa con las aperturas `READ_ONLY` y pruebas negativas del corpus existente; los hashes por sí solos no prueban ausencia de intentos de escritura.
+
+El ZIP y su `candidate.json` original no se modificaron después del empaquetado. Su `cleanMachineVerified=false` es el estado histórico al crear el candidato; esta sección y los registros posteriores recogen la prueba ya completada. Los gates de licencia/redistribución/publicación siguen pendientes. No se extrapola a otra build/hardware, DPI/accesibilidad completos, instalador firmado ni diff de otros formatos. Esta actualización cambia documentación; no vuelve a ejecutar los 58 tests históricos ni atribuye a la VM una ejecución de esa suite.
+
 ## Gates de publicación y siguiente paso
 
 - [x] Build/regresiones de develop correcto y publicación autocontenida medida.
 - [x] ZIP/manifiesto/round-trip y smoke limitado del artefacto exacto en Windows 11 de desarrollo.
 - [x] Licencias/avisos suministrados y textos fuente suplementarios incluidos con procedencia/hash.
-- [ ] Prueba completa del candidato exacto en Windows 11 limpio, sin depender de un runtime/VC++ preinstalado en el equipo de desarrollo.
+- [x] Smoke completo del candidato exacto en VM Windows 11 sin SDK/runtime adicional ni VC++ redistribuible instalado; resultados y límites arriba.
 - [ ] Decisión explícita del propietario sobre licencia del código del proyecto. **No se ha añadido LICENSE propio.**
 - [ ] Revisión final de atribuciones nativas/redistribución: el inventario fuente es conservador, no una SBOM verificada del enlace de cada DLL. `thirdPartyAuditComplete=false` sigue visible; no se presenta como auditoría legal final.
 - [ ] Aprobación explícita de versión, tag/release y distribución pública, después de resolver los anteriores.
