@@ -38,6 +38,7 @@ try {
         if (!$symbolPath.StartsWith($payload + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) { throw 'Symbol path escaped candidate payload' }
         Remove-Item -LiteralPath $symbolPath
     }
+    Copy-Item -LiteralPath (Join-Path $repo 'LICENSE') -Destination (Join-Path $payload 'LICENSE')
     $notices = Join-Path $payload 'third-party'
     New-Item $notices -ItemType Directory | Out-Null
     $supplemental = Join-Path $notices 'supplemental'
@@ -73,10 +74,10 @@ CSV/Parquet/SQLite/DuckDB schema and explicit-key inspection. Row diff: compatib
 JSON export: complete validated snapshot, at most 100000 differences / 256 MiB; never overwrite.
 Use only synthetic files for this candidate review. Keep inputs static and separate from output.
 
-Project license: owner decision pending; no permission to redistribute the project's code is granted here.
+Project code: MIT; Copyright (c) 2026 Pablo Viqueira. See LICENSE. Third-party terms remain separate.
 Third-party supplied notices and pinned supplemental licenses are in third-party/.
 This inventory is not yet a complete legal audit of statically linked native components (DuckDB/SQLite).
-Clean-machine validation and explicit publication approval are still pending. No tag or release exists.
+Each new candidate requires its own verification and explicit publication approval. No tag or release exists.
 See docs/EXPERIMENTAL_CANDIDATE.md in the source repository for the current review checklist.
 '@ | Set-Content (Join-Path $payload 'CANDIDATE-README.txt') -Encoding utf8
     $manifest = @(Get-ChildItem $payload -File -Recurse | Sort-Object FullName | ForEach-Object { [pscustomobject]@{ path = [IO.Path]::GetRelativePath($payload, $_.FullName).Replace('\','/'); bytes = $_.Length; sha256 = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash } })
@@ -90,7 +91,7 @@ See docs/EXPERIMENTAL_CANDIDATE.md in the source repository for the current revi
         if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $entry.sha256 -or (Get-Item -LiteralPath $file).Length -ne $entry.bytes) { throw 'ZIP round-trip manifest mismatch' }
     }
     $zipHash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash
-    $report = [ordered]@{ sourceCommit = $sourceCommit; runtime = '10.0.15'; sdk = '10.0.404'; target = 'win-x64'; packageFiles = $manifest.Count + 1; uncompressedBytes = (Get-ChildItem $payload -File -Recurse | Measure-Object Length -Sum).Sum; zipBytes = (Get-Item $zip).Length; zipSha256 = $zipHash; manifestSha256 = (Get-FileHash (Join-Path $payload 'SHA256-MANIFEST.json')).Hash; roundTripVerified = $true; cleanMachineVerified = $false; redistributionApproved = $false; thirdPartyAuditComplete = $false }
+    $report = [ordered]@{ sourceCommit = $sourceCommit; projectLicense = 'MIT'; runtime = '10.0.15'; sdk = '10.0.404'; target = 'win-x64'; packageFiles = $manifest.Count + 1; uncompressedBytes = (Get-ChildItem $payload -File -Recurse | Measure-Object Length -Sum).Sum; zipBytes = (Get-Item $zip).Length; zipSha256 = $zipHash; manifestSha256 = (Get-FileHash (Join-Path $payload 'SHA256-MANIFEST.json')).Hash; roundTripVerified = $true; cleanMachineVerified = $false; redistributionApproved = $false; thirdPartyAuditComplete = $false }
     $report | ConvertTo-Json | Set-Content (Join-Path $root 'candidate.json') -Encoding utf8
     "$zipHash  $([IO.Path]::GetFileName($zip))" | Set-Content (Join-Path $root 'SHA256SUMS.txt') -Encoding utf8
     $report | ConvertTo-Json

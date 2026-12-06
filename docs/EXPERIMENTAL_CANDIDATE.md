@@ -1,6 +1,6 @@
 # Candidato experimental local — issue #11 (en revisión)
 
-Este trabajo prepara el producto existente para revisar su distribución; **no aprueba una prerelease pública**, no crea tags, no añade LICENSE del proyecto ni avanza a #12. La preparación está en una rama feature/11 desde develop. La PR de release hacia main debe esperar los gates de abajo; esta PR de preparación va a develop y queda en borrador mientras falten la decisión de licencia propia y la revisión final de redistribución.
+Este trabajo prepara el producto existente para revisar su distribución; **no aprueba una prerelease pública**, no crea tags ni avanza a #12. El propietario confirmó MIT el 06/12/2026 y se añadió LICENSE al código del proyecto. La preparación está en una rama feature/11 desde develop. La PR de release hacia main debe esperar los gates de abajo; esta PR de preparación va a develop y queda en borrador mientras falten la revisión final de redistribución y el candidato con licencia incluida.
 
 ## Qué contiene y qué soporta
 
@@ -88,7 +88,7 @@ La plantilla había dejado el teclado en en-US pese al idioma español y el auto
 
 El observador usó PowerShell/.NET Framework incluido en Windows para hashes/inventarios, registró la elevación del token y envió únicamente evidencia sintética por el puerto serie virtual; no instaló el SDK ni proporcionó el runtime moderno al producto. Registros privados: `.tools/vm-validation/completed-first-session-serial.jsonl` y `verified-first-session.json`. Se comprobó el manifiesto del paquete incluyendo su hash externo, no solo igualdad antes/después. La evidencia read-only se complementa con las aperturas `READ_ONLY` y pruebas negativas del corpus existente; los hashes por sí solos no prueban ausencia de intentos de escritura.
 
-El ZIP y su `candidate.json` original no se modificaron después del empaquetado. Su `cleanMachineVerified=false` es el estado histórico al crear el candidato; esta sección y los registros posteriores recogen la prueba ya completada. Los gates de licencia/redistribución/publicación siguen pendientes. No se extrapola a otra build/hardware, DPI/accesibilidad completos, instalador firmado ni diff de otros formatos. Esta actualización cambia documentación. La suite automática se verifica en CI (58/58 correctos, 0 omitidos en b8c2895); dentro de la VM se ejecutó el smoke del artefacto exacto, sin atribuirle una ejecución de esa suite.
+El ZIP y su `candidate.json` original no se modificaron después del empaquetado. Su `cleanMachineVerified=false` es el estado histórico al crear el candidato; esta sección y los registros posteriores recogen la prueba ya completada. La decisión de licencia propia se resolvió después: MIT, confirmada por el propietario el 06/12/2026. El empaquetador incorpora LICENSE en los candidatos nuevos; este ZIP histórico conserva su hash y no contiene ese nuevo archivo. Antes de publicar hace falta generar y verificar el candidato con la licencia incluida, completar la revisión de terceros y obtener aprobación de publicación. No se extrapola a otra build/hardware, DPI/accesibilidad completos, instalador firmado ni diff de otros formatos. Esta actualización cambia documentación. La suite automática se verifica en CI (58/58 correctos, 0 omitidos en b8c2895); dentro de la VM se ejecutó el smoke del artefacto exacto, sin atribuirle una ejecución de esa suite.
 
 ## Gates de publicación y siguiente paso
 
@@ -96,7 +96,8 @@ El ZIP y su `candidate.json` original no se modificaron después del empaquetado
 - [x] ZIP/manifiesto/round-trip y smoke limitado del artefacto exacto en Windows 11 de desarrollo.
 - [x] Licencias/avisos suministrados y textos fuente suplementarios incluidos con procedencia/hash.
 - [x] Smoke completo del candidato exacto en VM Windows 11 sin SDK/runtime adicional ni VC++ redistribuible instalado; resultados y límites arriba.
-- [ ] Decisión explícita del propietario sobre licencia del código del proyecto. **No se ha añadido LICENSE propio.**
+- [x] MIT confirmada expresamente por el propietario el 06/12/2026; Copyright (c) 2026 Pablo Viqueira, en LICENSE.
+- [ ] Generar y verificar el candidato final con LICENSE incluido, conservando el ZIP histórico ya probado.
 - [ ] Revisión final de atribuciones nativas/redistribución: el inventario fuente es conservador, no una SBOM verificada del enlace de cada DLL. `thirdPartyAuditComplete=false` sigue visible; no se presenta como auditoría legal final.
 - [ ] Aprobación explícita de versión, tag/release y distribución pública, después de resolver los anteriores.
 
