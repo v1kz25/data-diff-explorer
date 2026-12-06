@@ -30,11 +30,6 @@
     "sha256": "F0E4446E54A2CEE165D69E007F4787183D497C709664E79D6955691BFEB3F837"
   },
   {
-    "name": "DuckDB-extension__tpch__dbgen__LICENSE.txt",
-    "url": "https://raw.githubusercontent.com/duckdb/duckdb/069cc9f9b5be802405797faecc284961b07c70ef/extension/tpch/dbgen/LICENSE",
-    "sha256": "9707215566CCFF424AF5D763992690038D34320F1D9B596D237665975EE50476"
-  },
-  {
     "name": "DuckDB-src__include__duckdb__storage__compression__alp__algorithm__LICENSE.txt",
     "url": "https://raw.githubusercontent.com/duckdb/duckdb/069cc9f9b5be802405797faecc284961b07c70ef/src/include/duckdb/storage/compression/alp/algorithm/LICENSE",
     "sha256": "905B4E0855CE0A277D19BB7C00D61E3D46598EB62446A95FD8C8C6CCCAD53D86"
@@ -193,5 +188,57 @@
     "name": "SQLite-scanner-LICENSE.txt",
     "url": "https://raw.githubusercontent.com/duckdb/sqlite_scanner/5274128259f73166c1f37f01190a4601f84c5525/LICENSE",
     "sha256": "7E17FD31249FA875CB3B1C5E05C6C3E99B75509F6A2804CA176C217834DE1DCB"
+  },
+  {
+    "name": "Angle-xxhash-LICENSE.txt",
+    "url": "https://raw.githubusercontent.com/AvaloniaUI/angle/1c89805903c1482166356d3b950d474973180e61/src/common/third_party/xxhash/LICENSE",
+    "sha256": "6FFEDBC0F7878612D2B23589F1FF2AB15633E1DF7963A5D9FC750EC5500C7E7A"
+  },
+  {
+    "name": "Angle-ceval-LICENSE.txt",
+    "url": "https://raw.githubusercontent.com/AvaloniaUI/angle/1c89805903c1482166356d3b950d474973180e61/src/third_party/ceval/LICENSE",
+    "sha256": "0DD71B8A6D6DB0DB4DC38A983749E1B2F4BB57ABA30141A168042042C4A7B6F8"
+  },
+  {
+    "name": "Angle-overlay-LICENSE.txt",
+    "url": "https://raw.githubusercontent.com/AvaloniaUI/angle/1c89805903c1482166356d3b950d474973180e61/src/libANGLE/overlay/LICENSE.txt",
+    "sha256": "CFC7749B96F63BD31C3C42B5C471BF756814053E847C10F3EB003417BC523D30"
+  },
+  {
+    "name": "Angle-StackWalker-LICENSE.txt",
+    "url": "https://raw.githubusercontent.com/AvaloniaUI/angle/1c89805903c1482166356d3b950d474973180e61/util/windows/third_party/StackWalker/LICENSE",
+    "sha256": "BFEC18DEBEDCB337F8AF53F143CCF0B1575D0B7C30DEAEE137F10397ECA0D353"
+  },
+  {
+    "name": "Angle-Abseil-LICENSE.txt",
+    "url": "https://chromium.googlesource.com/chromium/src/third_party/abseil-cpp/+/677093525ed5a2f357482681a222274866088a2c/LICENSE?format=TEXT",
+    "sha256": "C79A7FEA0E3CAC04CD43F20E7B648E5A0FF8FA5344E644B0EE09CA1162B62747",
+    "encoding": "base64"
+  },
+  {
+    "name": "Angle-zlib-LICENSE.txt",
+    "url": "https://chromium.googlesource.com/chromium/src/third_party/zlib/+/b80f1d1e5256ac25f6aea3f31f13d458981cb1f9/LICENSE?format=TEXT",
+    "sha256": "E32FF4E00D9D94930537635291DA39E7E612703334BF6FDE8C7F1686FE8A45A2",
+    "encoding": "base64"
+  },
+  {
+    "name": "Angle-astcenc-LICENSE.txt",
+    "url": "https://raw.githubusercontent.com/ARM-software/astc-encoder/2319d9c4d4af53a7fc7c52985e264ce6e8a02a9b/LICENSE.txt",
+    "sha256": "494ACCC32E50EB523A0E384D0AE6D4B702DB867A89D6971216760E92B240EE12"
+  },
+  {
+    "name": "Angle-rapidjson-license.txt",
+    "url": "https://raw.githubusercontent.com/Tencent/rapidjson/24b5e7a8b27f42fa16b96fc70aade9106cf7102f/license.txt",
+    "sha256": "A140E5D46FE734A1C78F1A3C3EF207871DD75648BE71FDDA8E309B23AB8B1F32"
+  },
+  {
+    "name": "Angle-KHR-platform-header.txt",
+    "url": "https://raw.githubusercontent.com/AvaloniaUI/angle/1c89805903c1482166356d3b950d474973180e61/include/KHR/khrplatform.h",
+    "sha256": "E206A6931F98FFE1C5C7ECE69C4F94BBE1C9279243F40CBE7782848A0D3FA2DE"
+  },
+  {
+    "name": "Apache-Arrow-NOTICE.txt",
+    "url": "https://raw.githubusercontent.com/apache/arrow-dotnet/79e3844aca811abb3f9c463c0c27d407723e13be/NOTICE.txt",
+    "sha256": "8A85856F9DEFA8786AA8B8C923F95D772C544241FCFCCFE73717E8E9BC25DDEE"
   }
 ]

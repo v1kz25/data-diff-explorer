@@ -11,10 +11,15 @@ foreach ($source in $sources) {
     if (!(Test-Path -LiteralPath $target)) {
         if (!$PrepareNotices) { throw 'Prepare notice cache first: scripts/package-candidate.ps1 -PrepareNotices' }
         Invoke-WebRequest $source.url -OutFile $target
+        if ($source.PSObject.Properties['encoding']) {
+            if ($source.encoding -ne 'base64') { throw 'Unsupported notice encoding' }
+            [IO.File]::WriteAllBytes($target, [Convert]::FromBase64String([IO.File]::ReadAllText($target)))
+        }
     }
     if ((Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash -ne $source.sha256) { throw "Notice SHA256 mismatch: $($source.name)" }
 }
 if ($PrepareNotices) { Write-Output 'Pinned third-party notice cache prepared; no package built.'; return }
+$licenseReview = Get-Content (Join-Path $PSScriptRoot 'candidate-license-review.json') -Raw | ConvertFrom-Json
 Push-Location $repo
 try {
     $sourceCommit = git rev-parse HEAD
@@ -47,8 +52,17 @@ try {
     $deps = Get-Content (Join-Path $payload 'DataDiffExplorer.Desktop.deps.json') -Raw | ConvertFrom-Json -AsHashtable
     $packages = @($deps.libraries.GetEnumerator() | Where-Object { $_.Value.type -eq 'package' } | ForEach-Object { $_.Key })
     $packages += 'Microsoft.NETCore.App.Runtime.win-x64/10.0.15'
-    $inventory = foreach ($package in ($packages | Sort-Object -Unique)) {
+    $packageIds = @($packages | Sort-Object -Unique)
+    if (@(Compare-Object @($licenseReview.packages.package | Sort-Object) $packageIds).Count) { throw 'Dependency set changed; review third-party licenses before packaging' }
+    foreach ($pin in $licenseReview.nativeBinaries) {
+        $nativePath = Join-Path $payload $pin.path
+        if (!(Test-Path -LiteralPath $nativePath) -or (Get-FileHash -LiteralPath $nativePath -Algorithm SHA256).Hash -ne $pin.sha256) { throw "Native binary changed; review notices: $($pin.path)" }
+    }
+    $inventory = foreach ($package in $packageIds) {
         $packageRoot = Join-Path $repo ('.tools/packages/' + $package.ToLowerInvariant())
+        $reviewedPackage = @($licenseReview.packages | Where-Object package -eq $package)[0]
+        $packageDigest = @(Get-ChildItem -LiteralPath $packageRoot -Filter '*.nupkg.sha512' -File)
+        if ($packageDigest.Count -ne 1 -or (Get-Content -LiteralPath $packageDigest[0].FullName -Raw).Trim() -cne $reviewedPackage.nugetSha512) { throw "Package content changed; review notices: $package" }
         $packageDestination = Join-Path $notices $package
         New-Item $packageDestination -ItemType Directory -Force | Out-Null
         $files = @(Get-ChildItem $packageRoot -File -Recurse | Where-Object { $_.Name -match '(?i)license|notice|copying|copyright|\.nuspec$|\.nupkg\.sha512$' })
@@ -58,12 +72,14 @@ try {
             New-Item (Split-Path $destination) -ItemType Directory -Force | Out-Null
             Copy-Item -LiteralPath $file.FullName -Destination $destination
         }
-        [pscustomobject]@{ package = $package; suppliedNoticeFiles = @($files | Where-Object Name -NotMatch '\.nuspec$|\.nupkg\.sha512$' | ForEach-Object { [IO.Path]::GetRelativePath($packageRoot, $_.FullName).Replace('\','/') }); supplementalSource = if ($package -like 'Avalonia/*' -or $package -like 'Avalonia.*/*') { 'supplemental/Avalonia-*' } elseif ($package -like 'MicroCom.*/*') { 'supplemental/MicroCom-LICENSE.txt' } elseif ($package -like 'Tmds.*/*') { 'supplemental/Tmds-COPYING.txt' } else { $null } }
+        [pscustomobject]@{ package = $package; suppliedNoticeFiles = @($files | Where-Object Name -NotMatch '\.nuspec$|\.nupkg\.sha512$' | ForEach-Object { [IO.Path]::GetRelativePath($packageRoot, $_.FullName).Replace('\','/') }); supplementalSource = if ($package -like 'Apache.Arrow*/*') { 'supplemental/Apache-Arrow-NOTICE.txt' } elseif ($package -like 'Avalonia.Angle.Windows.Natives/*') { 'supplemental/Angle-*' } elseif ($package -like 'Avalonia/*' -or $package -like 'Avalonia.*/*') { 'supplemental/Avalonia-*' } elseif ($package -like 'MicroCom.*/*') { 'supplemental/MicroCom-LICENSE.txt' } elseif ($package -like 'Tmds.*/*') { 'supplemental/Tmds-COPYING.txt' } else { $null } }
     }
     $inventory | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $notices 'packages.json') -Encoding utf8
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'candidate-notices.json') -Destination (Join-Path $notices 'supplemental-sources.json')
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'candidate-license-review.json') -Destination (Join-Path $notices 'review.json')
+    Copy-Item -LiteralPath (Join-Path $repo 'docs/THIRD_PARTY_NOTICES.md') -Destination (Join-Path $payload 'THIRD_PARTY_NOTICES.md')
     @'
-INTERNAL EXPERIMENTAL CANDIDATE - NOT APPROVED FOR PUBLIC REDISTRIBUTION
+DATA DIFF EXPLORER - EXPERIMENTAL WINDOWS X64 CANDIDATE
 
 Windows 11 x64 target. Extract the complete folder and launch DataDiffExplorer.Desktop.exe.
 Self-contained .NET 10.0.15: no separately installed .NET runtime is required.
@@ -76,7 +92,7 @@ Use only synthetic files for this candidate review. Keep inputs static and separ
 
 Project code: MIT; Copyright (c) 2026 Pablo Viqueira. See LICENSE. Third-party terms remain separate.
 Third-party supplied notices and pinned supplemental licenses are in third-party/.
-This inventory is not yet a complete legal audit of statically linked native components (DuckDB/SQLite).
+The pinned dependency/native notice review is in third-party/review.json; it is not legal advice or a link-level SBOM.
 Each new candidate requires its own verification and explicit publication approval. No tag or release exists.
 See docs/EXPERIMENTAL_CANDIDATE.md in the source repository for the current review checklist.
 '@ | Set-Content (Join-Path $payload 'CANDIDATE-README.txt') -Encoding utf8
@@ -91,7 +107,7 @@ See docs/EXPERIMENTAL_CANDIDATE.md in the source repository for the current revi
         if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $entry.sha256 -or (Get-Item -LiteralPath $file).Length -ne $entry.bytes) { throw 'ZIP round-trip manifest mismatch' }
     }
     $zipHash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash
-    $report = [ordered]@{ sourceCommit = $sourceCommit; projectLicense = 'MIT'; runtime = '10.0.15'; sdk = '10.0.404'; target = 'win-x64'; packageFiles = $manifest.Count + 1; uncompressedBytes = (Get-ChildItem $payload -File -Recurse | Measure-Object Length -Sum).Sum; zipBytes = (Get-Item $zip).Length; zipSha256 = $zipHash; manifestSha256 = (Get-FileHash (Join-Path $payload 'SHA256-MANIFEST.json')).Hash; roundTripVerified = $true; cleanMachineVerified = $false; redistributionApproved = $false; thirdPartyAuditComplete = $false }
+    $report = [ordered]@{ sourceCommit = $sourceCommit; projectLicense = 'MIT'; runtime = '10.0.15'; sdk = '10.0.404'; target = 'win-x64'; packageFiles = $manifest.Count + 1; uncompressedBytes = (Get-ChildItem $payload -File -Recurse | Measure-Object Length -Sum).Sum; zipBytes = (Get-Item $zip).Length; zipSha256 = $zipHash; manifestSha256 = (Get-FileHash (Join-Path $payload 'SHA256-MANIFEST.json')).Hash; roundTripVerified = $true; cleanMachineVerified = $false; redistributionApproved = $false; thirdPartyAuditComplete = $true; thirdPartyAuditScope = $licenseReview.scope }
     $report | ConvertTo-Json | Set-Content (Join-Path $root 'candidate.json') -Encoding utf8
     "$zipHash  $([IO.Path]::GetFileName($zip))" | Set-Content (Join-Path $root 'SHA256SUMS.txt') -Encoding utf8
     $report | ConvertTo-Json
