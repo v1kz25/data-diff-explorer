@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-06",
+  "host": "Windows 11 development build 26300",
+  "rowsPerSide": 1000000,
+  "globalSummary": {
+    "removed": 1,
+    "added": 1,
+    "modified": 999999,
+    "unknown": 0
+  },
+  "filter": {
+    "firstPositions": [
+      99,
+      2992
+    ],
+    "literal": "99",
+    "previousRestored": true,
+    "textColumn": "txt",
+    "category": "Modified",
+    "secondPositions": [
+      2993,
+      5499
+    ],
+    "matches": 45739
+  },
+  "keyboard": {
+    "textColumnSelection": true,
+    "categorySelection": true,
+    "arrowSelectsDetail": true,
+    "tabSpacePrevious": true,
+    "tabToSearch": true,
+    "enterApplies": true
+  },
+  "zeroMatchesDistinguished": true,
+  "resetRestoredGlobal": true,
+  "exitCode": 0,
+  "inputChanges": 0,
+  "extraInputFiles": 0,
+  "limitation": "Local build smoke; no distributed ZIP, VM, full screen-reader or DPI certification"
+}

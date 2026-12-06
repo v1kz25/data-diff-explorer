@@ -32,6 +32,9 @@ public sealed record DifferenceRow(RowDifference Difference)
     };
 }
 
+public sealed record CategoryFilterOption(string Label, RowChangeKind? Kind) { public override string ToString()=>Label; }
+public sealed record ColumnFilterOption(string? Name) { public override string ToString()=>Name==null ? "Todas / ninguna" : DifferenceRow.Format(Name); }
+
 /// <summary>Retains one bounded page. Source changes discard the result and queue workspace cleanup.</summary>
 public sealed class DiffReviewViewModel : ObservableModel, IAsyncDisposable
 {
@@ -44,10 +47,31 @@ public sealed class DiffReviewViewModel : ObservableModel, IAsyncDisposable
     private bool closed;
     private DifferenceRow? selectedRow;
     private string exportPath = "";
+    private DiffFilter appliedFilter=new();
+    private long firstFilteredPosition;
+    private CategoryFilterOption category=Categories[0];
+    private ColumnFilterOption changedColumn=new(null),textColumn=new(null);
+    private string searchText="";
+    public static IReadOnlyList<CategoryFilterOption> Categories { get; }=[new("Todas las categorías",null),new("Añadidas",RowChangeKind.Added),new("Eliminadas",RowChangeKind.Removed),new("Modificadas",RowChangeKind.Modified)];
+    public IReadOnlyList<ColumnFilterOption> ChangedColumns { get; private set; }=[new(null)];
+    public IReadOnlyList<ColumnFilterOption> TextColumns { get; private set; }=[new(null)];
+    public CategoryFilterOption Category { get=>category; set {category=value ?? Categories[0]; FilterChanged();} }
+    public ColumnFilterOption ChangedColumn { get=>changedColumn; set {changedColumn=value ?? new(null); FilterChanged();} }
+    public ColumnFilterOption TextColumn { get=>textColumn; set {textColumn=value ?? new(null); FilterChanged();} }
+    public string SearchText { get=>searchText; set {searchText=value ?? ""; FilterChanged();} }
+    private DiffFilter DraftFilter()=>new(Category.Kind,ChangedColumn.Name,TextColumn.Name,SearchText);
+    public bool CanFilter=>!closed && !IsBusy && session!=null;
+    public DiffSummary? FilteredSummary { get; private set; }
+    public string FilteredCounts=>FilteredSummary is {} s ? $"Filtro aplicado: {s.Added} añadidas · {s.Removed} eliminadas · {s.Modified} modificadas · {s.Total} coincidencias." : "Sin filtro evaluado.";
+    public string FilterDescription=>"Aplicado: "+Categories.Single(c=>c.Kind==appliedFilter.Kind).Label+
+        (appliedFilter.ChangedColumn is {} c ? " · cambio en "+DifferenceRow.Format(c) : "")+
+        (appliedFilter.Text.Length>0 ? " · contiene "+DifferenceRow.Format(appliedFilter.Text)+" en "+DifferenceRow.Format(appliedFilter.TextColumn) : "")+
+        (DraftFilter()!=appliedFilter ? " · Hay filtros pendientes: pulsa Aplicar." : "");
+    private void FilterChanged()=>Refresh(nameof(Category),nameof(ChangedColumn),nameof(TextColumn),nameof(SearchText),nameof(FilterDescription));
     public bool IsBusy { get; private set; }
     public bool CanCancel => IsBusy && cancellation is { IsCancellationRequested: false };
     public bool CanNext => !IsBusy && session != null && next != null;
-    public bool CanPrevious => !IsBusy && session != null && Rows.Count > 0 && Rows[0].Difference.Position > 1;
+    public bool CanPrevious => !IsBusy && session != null && Rows.Count > 0 && Rows[0].Difference.Position > firstFilteredPosition;
     public IReadOnlyList<DifferenceRow> Rows { get; private set; } = Array.Empty<DifferenceRow>();
     public DifferenceRow? SelectedRow { get => selectedRow; set { selectedRow = value; Refresh(nameof(SelectedRow), nameof(Details)); } }
     public string Details => SelectedRow?.Details ?? "Selecciona una fila para ver sus valores completos. NULL, cadena vacía y fila ausente se distinguen.";
@@ -115,6 +139,9 @@ public sealed class DiffReviewViewModel : ObservableModel, IAsyncDisposable
             if (version != revision) return;
             Interlocked.Exchange(ref reportStages, 0);
             session = candidate; candidate = null; ExecutionContext=executionContext;
+            ChangedColumns=[new(null),..session.LeftEvidence.Columns.Where(c=>c.Name!=session.LeftEvidence.Key).Select(c=>new ColumnFilterOption(c.Name))];
+            TextColumns=[new(null),..session.LeftEvidence.Columns.Where(c=>c.Type=="VARCHAR").Select(c=>new ColumnFilterOption(c.Name))];
+            FilteredSummary=session.Summary; firstFilteredPosition=page.Rows.FirstOrDefault()?.Position ?? 0;
             Counts = $"Añadidas: {session.Summary.Added} · Eliminadas: {session.Summary.Removed} · Modificadas: {session.Summary.Modified} · Desconocidas: 0 (contrato admitido)";
             ApplyPage(page);
             Status = "Resultado local estable. Texto/BLOB binarios; NaN=NaN; ±0 equivalentes; timestamps con zona por instante UTC. Sin conversiones ni tolerancias.";
@@ -130,19 +157,19 @@ public sealed class DiffReviewViewModel : ObservableModel, IAsyncDisposable
         }
     }
     public Task NextAsync() => ReadAsync(next);
-    public Task PreviousAsync() => CanPrevious ? ReadAsync(new(session!.Id, Math.Max(0, Rows[0].Difference.Position - 1 - PageSize))) : Task.CompletedTask;
-    private Task ReadAsync(DiffCursor? cursor)
+    public Task PreviousAsync() => CanPrevious ? ReadAsync(new(session!.Id,Rows[0].Difference.Position,appliedFilter),true) : Task.CompletedTask;
+    private Task ReadAsync(DiffCursor? cursor,bool previous=false)
     {
         if (closed || IsBusy || session == null || cursor == null) return Task.CompletedTask;
         IsBusy = true; cancellation = new(); RefreshAll();
-        return active = ReadPageAsync(session, cursor, revision, cancellation.Token);
+        return active = ReadPageAsync(session, cursor, revision, previous, cancellation.Token);
     }
-    private async Task ReadPageAsync(RowDiffSession result, DiffCursor cursor, long version, CancellationToken token)
+    private async Task ReadPageAsync(RowDiffSession result, DiffCursor cursor, long version, bool previous, CancellationToken token)
     {
         try
         {
             Status = "Leyendo página…"; Notify(nameof(Status));
-            var page = await result.ReadPageAsync(cursor, PageSize, token);
+            var page = previous ? await result.ReadPreviousFilteredPageAsync(appliedFilter,cursor,PageSize,token) : await result.ReadFilteredPageAsync(appliedFilter,cursor,PageSize,token);
             token.ThrowIfCancellationRequested();
             if (version == revision) { ApplyPage(page); Status = "Página cargada desde el resultado local estable."; }
         }
@@ -150,15 +177,45 @@ public sealed class DiffReviewViewModel : ObservableModel, IAsyncDisposable
         catch (Exception ex) when (InputError.IsExpected(ex)) { if (version == revision) Status = InputError.Message(ex); }
         finally { IsBusy = false; cancellation?.Dispose(); cancellation = null; RefreshAll(); }
     }
+    public Task ApplyFilterAsync()
+    {
+        if(!CanFilter)return Task.CompletedTask;
+        IsBusy=true; cancellation=new(); RefreshAll();
+        return active=FilterAsync(session!,DraftFilter(),revision,cancellation.Token);
+    }
+    public Task ResetFilterAsync()
+    {
+        if(!CanFilter)return Task.CompletedTask;
+        category=Categories[0]; changedColumn=new(null); textColumn=new(null); searchText=""; FilterChanged();
+        return ApplyFilterAsync();
+    }
+    private async Task FilterAsync(RowDiffSession result,DiffFilter filter,long version,CancellationToken token)
+    {
+        try
+        {
+            Status="Aplicando filtros al snapshot completo…"; Notify(nameof(Status));
+            var summary=await result.SummarizeAsync(filter,token);
+            var page=await result.ReadFilteredPageAsync(filter,size:PageSize,token:token);
+            token.ThrowIfCancellationRequested();
+            if(version!=revision)return;
+            appliedFilter=filter; FilteredSummary=summary; firstFilteredPosition=page.Rows.FirstOrDefault()?.Position ?? 0;
+            ApplyPage(page); Status="Filtro aplicado al snapshot. Exportar JSON conserva el resultado completo, sin filtros.";
+        }
+        catch(OperationCanceledException) { if(version==revision)Status="Filtro cancelado; se conserva el filtro y la página anteriores."; }
+        catch(Exception ex) when(InputError.IsExpected(ex)) { if(version==revision)Status="Filtro rechazado; se conserva el resultado anterior. "+InputError.Message(ex); }
+        finally { IsBusy=false; cancellation?.Dispose(); cancellation=null; RefreshAll(); }
+    }
     private void ApplyPage(DiffPage page)
     {
         Rows = page.Rows.Select(row => new DifferenceRow(row)).ToArray(); next = page.Next; SelectedRow = null;
-        PageLabel = Rows.Count == 0 ? "Sin diferencias" : $"{Rows[0].Difference.Position}–{Rows[^1].Difference.Position} de {session!.Summary.Total} (máximo {PageSize} en pantalla)";
+        PageLabel = Rows.Count == 0 ? (session!.Summary.Total==0 ? "Sin diferencias" : "Sin coincidencias del filtro") : $"Posiciones {Rows[0].Difference.Position}–{Rows[^1].Difference.Position} del snapshot (máximo {PageSize} en pantalla)";
     }
     public void Cancel() { cancellation?.Cancel(); Notify(nameof(CanCancel)); }
     public void Invalidate()
     {
         revision++; Cancel(); ExecutionContext=""; Rows = Array.Empty<DifferenceRow>(); SelectedRow = null; next = null;
+        appliedFilter=new(); FilteredSummary=null; firstFilteredPosition=0; category=Categories[0]; changedColumn=new(null); textColumn=new(null); searchText="";
+        ChangedColumns=[new(null)]; TextColumns=[new(null)];
         Counts = "Desconocidas: sin evaluar. La selección cambió; vuelve a comparar."; PageLabel = "Sin página";
         Status = "Diff inicial: solo tablas DuckDB planas compatibles. Se revalidan entradas al comparar.";
         if (session is { } old)
@@ -172,5 +229,5 @@ public sealed class DiffReviewViewModel : ObservableModel, IAsyncDisposable
     {
         closed = true; Invalidate(); await active; await cleanup;
     }
-    private void RefreshAll() => Refresh(nameof(IsBusy), nameof(CanCancel), nameof(CanNext), nameof(CanPrevious), nameof(Rows), nameof(Status), nameof(Counts), nameof(PageLabel), nameof(Summary), nameof(CanExport), nameof(ExecutionContext));
+    private void RefreshAll() { Refresh(nameof(IsBusy), nameof(CanCancel), nameof(CanNext), nameof(CanPrevious), nameof(Rows), nameof(Status), nameof(Counts), nameof(PageLabel), nameof(Summary), nameof(CanExport), nameof(ExecutionContext),nameof(CanFilter),nameof(ChangedColumns),nameof(TextColumns),nameof(FilteredCounts),nameof(FilteredSummary)); FilterChanged(); }
 }

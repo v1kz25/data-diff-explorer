@@ -35,6 +35,8 @@ El #12 define la [política y matriz de valores especiales](SPECIAL_VALUES.md): 
 
 El #13 incorpora [perfiles locales y reejecución](PROFILES.md), inicialmente para DuckDB plano. Metadatos versionados/acotados, sin filas, carga sin abrir fuentes y reejecución con SHA256, validación nueva y handles de lectura durante la materialización. 94/94 tests y smoke GUI de guardado/carga/reinicio/reejecución 1/1/1, cierres 0 y hashes intactos. Sin dependencias nuevas ni configuración global. La distribución v0.2.0 sigue en #15.
 
+El #14 incorpora [filtros y navegación](FILTERED_REVIEW.md), sin dependencias nuevas: consultas parametrizadas sobre el snapshot, búsqueda VARCHAR literal hasta 256 unidades UTF-16, resúmenes exactos y página anterior por keyset inverso. Suite de 100 tests, medición aislada de un millón de filas y smoke GUI/teclado con cierre 0 y hashes intactos. Exportar conserva el informe completo.
+
 Validación #3: código y 13 tests correctos. El 01/12/2026 el usuario completó el smoke manual: apertura de a.duckdb/b.duckdb, selección explícita de main.data/id, claves únicas y completas, esquemas compatibles con columnas reordenadas, e invalidación al reabrir una fuente. Las capturas mostraron el resultado esperado y el usuario confirmó que también funcionó el reinicio de selección. La automatización anterior no había logrado rellenar el selector nativo; ese bloqueo queda resuelto por la prueba manual. No se publican las capturas del escritorio.
 
 Reproducción del smoke con los fixtures sintéticos del spike:

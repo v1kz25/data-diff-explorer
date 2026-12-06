@@ -41,3 +41,5 @@ Smoke Windows 11 mediante computer-use: dos archivos sintéticos de 1 millón de
 Para repetir el smoke, generar entradas con el benchmark de [ROW_DIFF.md](ROW_DIFF.md), abrir ambos archivos y elegir `main.data/id`. No se publican capturas del escritorio. DPI/lector de pantalla completos y distribución en otra máquina siguen pendientes; no queda una prueba manual del usuario necesaria para este alcance. Siguiente issue: #9, exportar un reporte local reproducible desde el snapshot validado.
 
 Actualización #12: el [contrato actual de valores especiales](SPECIAL_VALUES.md) admite BLOB acotado mostrado como Base64, presenta offset UTC y explicita NaN/±0. Rechaza precisión/rango no representables sin resultado parcial. No añade controles ni filtros; las mediciones y smoke anteriores conservan su alcance histórico.
+
+Actualización #14: [filtros y navegación actuales](FILTERED_REVIEW.md) añaden categoría/columna, búsqueda literal VARCHAR y resúmenes sobre el snapshot completo. Anterior usa keyset inverso, sin historial creciente ni aritmética de posiciones. Exportar JSON completo conserva el contrato #9. Los límites y mediciones del #8 anteriores son históricos.

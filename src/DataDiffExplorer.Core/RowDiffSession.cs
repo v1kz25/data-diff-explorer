@@ -9,7 +9,8 @@ public sealed record DiffSummary(long Added, long Removed, long Modified)
 {
     public long Total => Added + Removed + Modified;
 }
-public sealed record DiffCursor(Guid SessionId, long After);
+public sealed record DiffFilter(RowChangeKind? Kind = null, string? ChangedColumn = null, string? TextColumn = null, string Text = "");
+public sealed record DiffCursor(Guid SessionId, long After, DiffFilter? Filter = null);
 public sealed record RowDifference(long Position, RowChangeKind Kind, object Key,
     IReadOnlyDictionary<string, object?>? Before, IReadOnlyDictionary<string, object?>? After);
 public sealed record DiffPage(IReadOnlyList<RowDifference> Rows, DiffCursor? Next);
@@ -112,24 +113,90 @@ public sealed class RowDiffSession : IAsyncDisposable
     }, token);
 
     public async Task<DiffPage> ReadPageAsync(DiffCursor? cursor = null, int size = 50, CancellationToken token = default)
+        => await ReadFilteredPageAsync(new(), cursor, size, token).ConfigureAwait(false);
+
+    public async Task<DiffPage> ReadFilteredPageAsync(DiffFilter filter, DiffCursor? cursor = null, int size = 50, CancellationToken token = default)
+        => await ReadDirectionalAsync(filter,cursor,size,false,token).ConfigureAwait(false);
+
+    public async Task<DiffPage> ReadPreviousFilteredPageAsync(DiffFilter filter, DiffCursor before, int size = 50, CancellationToken token = default)
+        => await ReadDirectionalAsync(filter,before,size,true,token).ConfigureAwait(false);
+
+    private async Task<DiffPage> ReadDirectionalAsync(DiffFilter filter, DiffCursor? cursor, int size, bool previous, CancellationToken token)
     {
+        ValidateFilter(filter);
         if (size is < 1 or > MaxPageSize) throw new ArgumentOutOfRangeException(nameof(size));
-        if (cursor != null && (cursor.SessionId != Id || cursor.After < 0 || cursor.After > Summary.Total))
-            throw new ArgumentException("El cursor no pertenece a esta sesión o está fuera de rango.", nameof(cursor));
+        if (cursor != null && (cursor.SessionId != Id || cursor.After < 0 || cursor.After > Summary.Total || (cursor.Filter ?? new DiffFilter()) != filter))
+            throw new ArgumentException("El cursor no pertenece a esta sesión/filtro o está fuera de rango.", nameof(cursor));
         await gate.WaitAsync(token).ConfigureAwait(false);
         try
         {
             ObjectDisposedException.ThrowIf(disposed, this);
-            return await Task.Run(() => ReadPage(cursor?.After ?? 0, size, token), token).ConfigureAwait(false);
+            return await Task.Run(() => ReadPage(cursor?.After ?? 0, size, filter, previous, token), token).ConfigureAwait(false);
         }
         finally { gate.Release(); }
     }
 
-    private DiffPage ReadPage(long after, int size, CancellationToken token)
+    public async Task<DiffSummary> SummarizeAsync(DiffFilter filter, CancellationToken token = default)
+    {
+        ValidateFilter(filter);
+        await gate.WaitAsync(token).ConfigureAwait(false);
+        try
+        {
+            ObjectDisposedException.ThrowIf(disposed, this);
+            return await Task.Run(() =>
+            {
+                using var command = workspace.Connection.CreateCommand();
+                command.CommandText = "SELECT count(*) FILTER(WHERE kind='Added'),count(*) FILTER(WHERE kind='Removed'),count(*) FILTER(WHERE kind='Modified') FROM diff_rows WHERE " + Predicate(filter,command);
+                using var cancel = token.Register(command.Cancel);
+                try { using var reader = command.ExecuteReader(); reader.Read(); token.ThrowIfCancellationRequested(); return new DiffSummary(reader.GetInt64(0),reader.GetInt64(1),reader.GetInt64(2)); }
+                catch(Exception ex) when(token.IsCancellationRequested) { throw new OperationCanceledException("Resumen cancelado.",ex,token); }
+            },token).ConfigureAwait(false);
+        }
+        finally { gate.Release(); }
+    }
+
+    private void ValidateFilter(DiffFilter filter)
+    {
+        ArgumentNullException.ThrowIfNull(filter);
+        if(filter.Kind is {} kind && !Enum.IsDefined(kind)) throw new ArgumentException("Categoría de filtro desconocida.");
+        if(filter.ChangedColumn is {} changed && !leftColumns.Any(c=>c.Name==changed && c.Name!=LeftEvidence.Key))
+            throw new ArgumentException("La columna de cambios debe ser una columna no clave del resultado.");
+        if(filter.Text==null || filter.Text.Length>256) throw new ArgumentException("La búsqueda literal admite hasta 256 caracteres; no se trunca.");
+        if(filter.TextColumn is {} text && !leftColumns.Any(c=>c.Name==text && c.Type=="VARCHAR"))
+            throw new ArgumentException("La búsqueda solo admite una columna VARCHAR explícita.");
+        if(filter.Text.Length>0 && filter.TextColumn==null) throw new ArgumentException("Selecciona una columna de texto para buscar.");
+    }
+
+    private string Predicate(DiffFilter filter, DuckDBCommand command)
+    {
+        var terms=new List<string>{"true"};
+        if(filter.Kind is {} kind) { terms.Add("kind=$kind"); command.Parameters.Add(new DuckDBParameter("kind",kind.ToString())); }
+        (string Left,string Right) Cells(string name)
+        {
+            var a=leftColumns.Select((c,i)=>(c,i)).Single(x=>x.c.Name==name);
+            var rightName=name==LeftEvidence.Key ? RightEvidence.Key : name;
+            var b=rightColumns.Select((c,i)=>(c,i)).Single(x=>x.c.Name==rightName);
+            return ("l"+a.i,"r"+b.i);
+        }
+        if(filter.ChangedColumn is {} changed)
+        {
+            var (a,b)=Cells(changed); var binary=leftColumns.Single(c=>c.Name==changed).Type=="VARCHAR";
+            terms.Add($"kind='Modified' AND ({a}{(binary ? " COLLATE C" : "")}) IS DISTINCT FROM ({b}{(binary ? " COLLATE C" : "")})");
+        }
+        if(filter.Text.Length>0)
+        {
+            var (a,b)=Cells(filter.TextColumn!);
+            terms.Add($"(coalesce(contains({a} COLLATE C,$text),false) OR coalesce(contains({b} COLLATE C,$text),false))");
+            command.Parameters.Add(new DuckDBParameter("text",filter.Text));
+        }
+        return string.Join(" AND ",terms);
+    }
+
+    private DiffPage ReadPage(long after, int size, DiffFilter filter, bool previous, CancellationToken token)
     {
         using var command = workspace.Connection.CreateCommand();
-        command.CommandText = "SELECT * FROM diff_rows WHERE position>$after ORDER BY position LIMIT $size";
-        command.Parameters.Add(new DuckDBParameter("after", after)); command.Parameters.Add(new DuckDBParameter("size", size));
+        command.CommandText = $"SELECT * FROM diff_rows WHERE position{(previous ? "<" : ">")}$after AND " + Predicate(filter,command) + $" ORDER BY position{(previous ? " DESC" : "")} LIMIT $size";
+        command.Parameters.Add(new DuckDBParameter("after", after)); command.Parameters.Add(new DuckDBParameter("size", size+1));
         command.UseStreamingMode = true;
         using var cancel = token.Register(command.Cancel);
         try
@@ -146,7 +213,10 @@ public sealed class RowDiffSession : IAsyncDisposable
                     reader.GetBoolean(3) ? Snapshot(leftColumns, 5) : null,
                     reader.GetBoolean(4) ? Snapshot(rightColumns, 5 + leftColumns.Count) : null));
             }
-            return new(rows.AsReadOnly(), rows.Count != 0 && rows[^1].Position < Summary.Total ? new(Id, rows[^1].Position) : null);
+            var more=rows.Count>size;
+            if(more)rows.RemoveAt(rows.Count-1);
+            if(previous)rows.Reverse();
+            return new(rows.AsReadOnly(), rows.Count>0 && (previous || more) ? new(Id, rows[^1].Position,filter) : null);
         }
         catch (Exception ex) when (token.IsCancellationRequested) { throw new OperationCanceledException("Página cancelada; se puede reintentar el mismo cursor.", ex, token); }
     }
