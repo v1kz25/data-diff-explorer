@@ -17,6 +17,7 @@ public sealed record DifferenceRow(RowDifference Difference)
     public static string Format(object? value) => value switch
     {
         null => "NULL",
+        byte[] bytes => "BLOB base64: " + Convert.ToBase64String(bytes),
         DateOnly date => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
         string text => "\"" + string.Concat(text.Select(c => c switch
         {
@@ -115,7 +116,7 @@ public sealed class DiffReviewViewModel : ObservableModel, IAsyncDisposable
             session = candidate; candidate = null;
             Counts = $"Añadidas: {session.Summary.Added} · Eliminadas: {session.Summary.Removed} · Modificadas: {session.Summary.Modified} · Desconocidas: 0 (contrato admitido)";
             ApplyPage(page);
-            Status = "Resultado local estable. Texto binario; NaN=NaN; timestamps con zona por instante UTC. Sin conversiones ni tolerancias.";
+            Status = "Resultado local estable. Texto/BLOB binarios; NaN=NaN; ±0 equivalentes; timestamps con zona por instante UTC. Sin conversiones ni tolerancias.";
         }
         catch (OperationCanceledException) { if (version == revision) Status = "Comparación cancelada. No se entrega un resultado parcial."; }
         catch (AmbiguousKeyException) { if (version == revision) Status = "Desconocido: las claves han cambiado o son ambiguas. Recarga y valida; comparación bloqueada."; }

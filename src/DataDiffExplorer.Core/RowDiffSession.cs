@@ -25,6 +25,7 @@ public sealed class RowDiffSession : IAsyncDisposable
     public const int MaxPageSize = 100;
     public const int MaxColumns = 32;
     public const int MaxTextLength = 4096;
+    public const int MaxBinaryLength = FlatCell.MaxBinaryLength;
     private readonly DiffWorkspace workspace;
     private readonly IReadOnlyList<ColumnSchema> leftColumns, rightColumns;
     private readonly SemaphoreSlim gate = new(1, 1);
@@ -139,9 +140,9 @@ public sealed class RowDiffSession : IAsyncDisposable
             {
                 token.ThrowIfCancellationRequested();
                 IReadOnlyDictionary<string, object?> Snapshot(IReadOnlyList<ColumnSchema> columns, int offset) =>
-                    new ReadOnlyDictionary<string, object?>(columns.Select((c, i) => (c.Name, Value: reader.IsDBNull(offset + i) ? null : reader.GetValue(offset + i)))
+                    new ReadOnlyDictionary<string, object?>(columns.Select((c, i) => (c.Name, Value: FlatCell.Read(reader, offset + i, c)))
                         .ToDictionary(c => c.Name, c => c.Value, StringComparer.Ordinal));
-                rows.Add(new(reader.GetInt64(0), Enum.Parse<RowChangeKind>(reader.GetString(1)), reader.GetValue(2),
+                rows.Add(new(reader.GetInt64(0), Enum.Parse<RowChangeKind>(reader.GetString(1)), FlatCell.Read(reader, 2, LeftEvidence.Columns.Single(c => c.Name == LeftEvidence.Key))!,
                     reader.GetBoolean(3) ? Snapshot(leftColumns, 5) : null,
                     reader.GetBoolean(4) ? Snapshot(rightColumns, 5 + leftColumns.Count) : null));
             }
@@ -163,17 +164,17 @@ public sealed class RowDiffSession : IAsyncDisposable
             throw new NotSupportedException("Este núcleo todavía requiere tablas DuckDB. Los lectores de otros formatos tienen un contrato independiente hasta integrar la revisión de diferencias.");
         var a = Key(left, mapping.LeftColumn); var b = Key(right, mapping.RightColumn);
         if (a.Type != b.Type || !SchemaComparisonService.IsSupportedKeyType(a.Type))
-            throw new ArgumentException("Mapping de clave incompatible: se necesita el mismo tipo exacto admitido.");
+            throw new ArgumentException("Mapping de clave incompatible: mismo tipo exacto admitido, DECIMAL hasta 28 dígitos; sin claves flotantes/BLOB/anidadas.");
         foreach (var schema in new[] { left, right })
             if (schema.Columns.Count is < 1 or > MaxColumns || schema.Columns.Any(c => !IsValueType(c.Type)))
-                throw new ArgumentException("Diff inicial: 1..32 columnas planas numéricas, texto, booleano, fecha o timestamp; otros tipos requieren una política explícita.");
+                throw new ArgumentException("Diff inicial: 1..32 columnas planas: numéricos (DECIMAL hasta 28 dígitos), texto, booleano, fecha/timestamp o BLOB acotado; otros tipos requieren una política explícita.");
         var aValues = left.Columns.Where(c => c.Name != a.Name).ToDictionary(c => c.Name, c => c.Type, StringComparer.Ordinal);
         var bValues = right.Columns.Where(c => c.Name != b.Name).ToDictionary(c => c.Name, c => c.Type, StringComparer.Ordinal);
         if (aValues.Count != bValues.Count || aValues.Any(c => !bValues.TryGetValue(c.Key, out var type) || type != c.Value))
             throw new ArgumentException("Los nombres y tipos de columnas no clave deben coincidir exactamente.");
     }
 
-    private static bool IsValueType(string type) => SchemaComparisonService.IsSupportedKeyType(type) || type is "FLOAT" or "DOUBLE" or "BOOLEAN";
+    private static bool IsValueType(string type) => FlatCell.IsSupported(type);
     private static ColumnSchema Key(DatasetSchema schema, string name) => schema.Columns.SingleOrDefault(c => c.Name == name)
         ?? throw new ArgumentException("La clave seleccionada no existe.");
     private static string Q(string value) => SchemaComparisonService.Quote(value);
@@ -182,14 +183,13 @@ public sealed class RowDiffSession : IAsyncDisposable
 
     private static void ValidateValues(DuckDBConnection db, string relation, IReadOnlyList<ColumnSchema> columns, CancellationToken token)
     {
-        var predicates = columns.Where(c => c.Type == "VARCHAR").Select(c => $"length({Q(c.Name)})>{MaxTextLength}")
-            .Concat(columns.Where(c => c.Type is "DATE" or "TIMESTAMP" or "TIMESTAMP WITH TIME ZONE").Select(c => $"NOT isfinite({Q(c.Name)})")).ToArray();
+        var predicates = columns.Select(FlatCell.InvalidPredicate).Where(p => p != null).ToArray();
         if (predicates.Length == 0) return;
         using var command = db.CreateCommand();
         command.CommandText = $"SELECT count(*) FROM {relation} WHERE " + string.Join(" OR ", predicates);
         using var cancel = token.Register(command.Cancel);
         if (Convert.ToInt64(command.ExecuteScalar()) != 0)
-            throw new ArgumentException("Hay texto de más de 4096 caracteres o fechas/timestamps infinitos; este diff acotado no los admite.");
+            throw new ArgumentException("Hay texto de más de 4096 caracteres, BLOB de más de 4096 bytes o fechas/timestamps fuera de 0001–9999 (incluidos infinitos); no se truncan ni convierten.");
     }
 
     private static KeyQuality CheckKey(DuckDBConnection db, string relation, ColumnSchema key, CancellationToken token)

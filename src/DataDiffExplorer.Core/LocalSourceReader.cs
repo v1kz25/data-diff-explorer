@@ -28,18 +28,18 @@ public sealed class LocalSourceReader(string? sqliteExtensionPath = null)
         return Run<IReadOnlyList<IReadOnlyDictionary<string, object?>>>(source, token, session =>
         {
             var schema = Describe(session, source).Schema;
-            if (schema.Columns.Count > 32 || schema.Columns.Any(c => !SchemaComparisonService.IsSupportedKeyType(c.Type) && c.Type is not ("FLOAT" or "DOUBLE" or "BOOLEAN")))
-                throw new NotSupportedException("La muestra inicial requiere hasta 32 columnas planas primitivas; los anidados/BLOB solo se describen.");
+            if (schema.Columns.Count > 32 || schema.Columns.Any(c => !FlatCell.IsSupported(c.Type)))
+                throw new NotSupportedException("La muestra requiere hasta 32 columnas planas admitidas (DECIMAL hasta 28 dígitos, BLOB hasta 4096 bytes); anidados y otros tipos solo se describen.");
             using var cmd = session.Connection.CreateCommand(); cmd.UseStreamingMode = true;
-            var columns = schema.Columns.Select(c => c.Type == "VARCHAR"
-                ? $"CASE WHEN length({Q(c.Name)})>4096 THEN error('Celda de texto demasiado grande para muestra') ELSE {Q(c.Name)} END AS {Q(c.Name)}" : Q(c.Name));
+            var columns = schema.Columns.Select(c => FlatCell.InvalidPredicate(c) is { } invalid
+                ? $"CASE WHEN {invalid} THEN error('Celda fuera del contrato de muestra; no se trunca') ELSE {Q(c.Name)} END AS {Q(c.Name)}" : Q(c.Name));
             cmd.CommandText = "SELECT " + string.Join(",", columns) + " FROM " + session.Relation(source.Table) + " LIMIT $limit";
             cmd.Parameters.Add(new DuckDBParameter("limit", limit)); using var cancel = token.Register(cmd.Cancel);
             using var rows = cmd.ExecuteReader(); var result = new List<IReadOnlyDictionary<string, object?>>();
             while (rows.Read())
             {
                 token.ThrowIfCancellationRequested();
-                var values = schema.Columns.Select((c, i) => (c.Name, Value: rows.IsDBNull(i) ? null : rows.GetValue(i))).ToDictionary(c => c.Name, c => c.Value, StringComparer.Ordinal);
+                var values = schema.Columns.Select((c, i) => (c.Name, Value: FlatCell.Read(rows, i, c))).ToDictionary(c => c.Name, c => c.Value, StringComparer.Ordinal);
                 result.Add(new ReadOnlyDictionary<string, object?>(values));
             }
             return result.AsReadOnly();
@@ -50,7 +50,7 @@ public sealed class LocalSourceReader(string? sqliteExtensionPath = null)
     {
         if (schema.Confidence == SchemaConfidence.UnconfirmedCsvText) throw new ArgumentException("Confirma un esquema CSV explícito antes de validar identidad; el texto sin tipos no es una clave fiable.");
         var key = schema.Schema.Columns.SingleOrDefault(c => c.Name == keyName) ?? throw new ArgumentException("Columna clave ausente.");
-        if (!SchemaComparisonService.IsSupportedKeyType(key.Type)) throw new ArgumentException("Tipo de clave no admitido.");
+        if (!SchemaComparisonService.IsSupportedKeyType(key.Type)) throw new ArgumentException("Tipo de clave no admitido: DECIMAL se limita a 28 dígitos; flotantes, BLOB y anidados no son claves.");
         return Run(schema.Schema.Source, token, session =>
         {
             if (!Describe(session, schema.Schema.Source).Schema.Columns.SequenceEqual(schema.Schema.Columns)) throw new ArgumentException("El esquema cambió; recarga la fuente.");
@@ -105,6 +105,8 @@ internal sealed class SourceReadSession : IDisposable
             {
                 DatasetFormat.Csv when Confidence == SchemaConfidence.UnconfirmedCsvText => ["CSV leído como texto: tipos sin confirmar; hace falta esquema explícito antes de validar claves."],
                 DatasetFormat.Sqlite => ["Tipos SQLite por afinidad: NUMERIC/DECIMAL pueden mapear a DOUBLE y perder exactitud. Valores incompatibles fallan al leerse; no se garantiza una conversión sin pérdida."],
+                DatasetFormat.Parquet => ["Tipos interpretados por DuckDB: timestamps Parquet UTC de nanosegundos pueden perder precisión al leerse como TIMESTAMPTZ. No se afirma equivalencia ni diff de filas de Parquet."],
+                DatasetFormat.Csv => ["Tipos CSV explícitos: TIMESTAMP no conserva zona/offset; elige TIMESTAMPTZ para instantes con offset. No se infieren tipos ni zonas."],
                 _ => Array.Empty<string>()
             };
             if (source.Format is DatasetFormat.Sqlite or DatasetFormat.DuckDb)

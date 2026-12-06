@@ -26,10 +26,10 @@ public static class LocalReportExporter
                 using var bounded = new LimitedReportStream(file);
                 await using var json = new Utf8JsonWriter(bounded, new() { Indented = true });
                 json.WriteStartObject(); json.WriteString("reportFormat", "data-diff-explorer/1");
-                json.WriteString("valueEncoding", "null or invariant string; native type is declared in columns");
-                json.WriteString("policy", "binary exact; NULL differs from empty; NaN=NaN; TIMESTAMPTZ by instant UTC");
+                json.WriteString("valueEncoding", "null or invariant string; BLOB uses base64; native type is declared in columns");
+                json.WriteString("policy", "typed exact; text/BLOB binary; NULL differs from empty; NaN=NaN; signed zero equal; TIMESTAMPTZ by instant UTC");
                 json.WriteStartObject("limits"); json.WriteNumber("maxRows", MaxRows); json.WriteNumber("maxBytes", MaxBytes);
-                json.WriteNumber("maxColumnsPerSide", RowDiffSession.MaxColumns); json.WriteNumber("maxTextLength", RowDiffSession.MaxTextLength); json.WriteEndObject();
+                json.WriteNumber("maxColumnsPerSide", RowDiffSession.MaxColumns); json.WriteNumber("maxTextLength", RowDiffSession.MaxTextLength); json.WriteNumber("maxBinaryLength", RowDiffSession.MaxBinaryLength); json.WriteEndObject();
                 WriteSource(json, "left", result.LeftEvidence); WriteSource(json, "right", result.RightEvidence);
                 json.WriteBoolean("columnOrderChanged", result.SchemaChanges.OrderChanged);
                 json.WriteStartArray("schemaChanges");
@@ -91,11 +91,12 @@ public static class LocalReportExporter
     }
     private static string Value(object value, string nativeType) => value switch
     {
+        byte[] bytes => Convert.ToBase64String(bytes),
         string text => text,
         DateOnly date => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
         DateTime date when nativeType == "TIMESTAMP WITH TIME ZONE" => DateTime.SpecifyKind(date, DateTimeKind.Utc).ToString("O", CultureInfo.InvariantCulture),
         DateTime date => date.ToString("O", CultureInfo.InvariantCulture),
-        DateTimeOffset date => date.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture),
+        DateTimeOffset date => date.UtcDateTime.ToString("O", CultureInfo.InvariantCulture),
         bool boolean => boolean ? "true" : "false",
         IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
         _ => throw new NotSupportedException("El informe no admite este tipo nativo sin una representación explícita.")

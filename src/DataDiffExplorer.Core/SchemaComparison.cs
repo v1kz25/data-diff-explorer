@@ -61,7 +61,7 @@ public sealed class SchemaComparisonService
         var a = FindKey(left, mapping.LeftColumn);
         var b = FindKey(right, mapping.RightColumn);
         if (a.Type != b.Type) throw new ArgumentException("Las claves tienen tipos distintos. Elige un mapping compatible sin conversiones implícitas.");
-        if (!IsSupportedKeyType(a.Type)) throw new ArgumentException("La clave debe ser entera, decimal, texto o fecha/timestamp; tipos flotantes y anidados no están admitidos.");
+        if (!IsSupportedKeyType(a.Type)) throw new ArgumentException("La clave debe ser entera, DECIMAL de hasta 28 dígitos, texto o fecha/timestamp; flotantes, BLOB y anidados no están admitidos.");
         return Task.Run(() => new KeyValidation(ValidateOne(left, a, token), ValidateOne(right, b, token)), token);
     }
 
@@ -70,8 +70,16 @@ public sealed class SchemaComparisonService
 
     internal static bool IsSupportedKeyType(string type) => type is "TINYINT" or "SMALLINT" or "INTEGER" or "BIGINT" or "HUGEINT" or
         "UTINYINT" or "USMALLINT" or "UINTEGER" or "UBIGINT" or "UHUGEINT" or "VARCHAR" or "DATE" or "TIMESTAMP" or "TIMESTAMP WITH TIME ZONE"
-        || type.StartsWith("DECIMAL(", StringComparison.Ordinal);
+        || IsLosslessDecimal(type);
 
+    // GetValue uses System.Decimal; the pinned provider can truncate scales above 28.
+    // Restrict the declared width, rather than accepting a subset of values accidentally.
+    private static bool IsLosslessDecimal(string type)
+    {
+        var match = System.Text.RegularExpressions.Regex.Match(type, @"^DECIMAL\(([0-9]{1,2}),\s*([0-9]{1,2})\)$", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+        return match.Success && int.Parse(match.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) is >= 1 and <= 28 &&
+            int.Parse(match.Groups[2].Value, System.Globalization.CultureInfo.InvariantCulture) <= int.Parse(match.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+    }
     private static KeyQuality ValidateOne(DatasetSchema schema, ColumnSchema key, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
