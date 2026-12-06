@@ -1,0 +1,361 @@
+{
+  "completed": true,
+  "passed": true,
+  "checksBeforeIntegrity": 55,
+  "sourcesUnchanged": true,
+  "watcherOverflow": false,
+  "inputEvents": [],
+  "workFilesObserved": [
+    "empty-extensions"
+  ],
+  "before": {
+    "a.csv": {
+      "Bytes": 268,
+      "Sha256": "CFA8DAE7E508109D2974D2EA863747E314C5AAD66C87D9784B9BACDF18AB2423"
+    },
+    "a.duckdb": {
+      "Bytes": 536576,
+      "Sha256": "6694AF9AF00F2EA9421B9E30735DE2D551CEA31C334BBD0B408E074FBB66F374"
+    },
+    "a.parquet": {
+      "Bytes": 1286,
+      "Sha256": "A340B00118657E2F58C386A8DCA9F0F077F677D454B4BE031CAEE948CD7F7550"
+    },
+    "a.sqlite": {
+      "Bytes": 8192,
+      "Sha256": "E147A7BED0EC69E5DB6B904CAEB4BACF3FB8CC3E05DBB8EEF21C48DC64A750D7"
+    },
+    "b.csv": {
+      "Bytes": 264,
+      "Sha256": "6CD8E175420E2E06D73F252303D228733964A52E291A22C1FD7E6CE25C51F5AD"
+    },
+    "b.duckdb": {
+      "Bytes": 536576,
+      "Sha256": "B5B2ED6BC3AB44B92DE439E7300436CBE8358CFD7ACF1DEEBC2DFB68A4D7CD8B"
+    },
+    "b.parquet": {
+      "Bytes": 1257,
+      "Sha256": "2E91E7187C1A61153A89B227A916E5C242AE896D5223063270D47794A9D512D6"
+    },
+    "b.sqlite": {
+      "Bytes": 8192,
+      "Sha256": "547A0392DD12E5B47436F41B21B1DDB960AE54AF7D8ADBF596FB3F8C9294E58B"
+    },
+    "large-a.parquet": {
+      "Bytes": 12892299,
+      "Sha256": "30B1FA98124C5D90D11C69D3E3E68E16EE7A7F042775BE545B3E765E9E0E9BC1"
+    },
+    "large-b.parquet": {
+      "Bytes": 12893606,
+      "Sha256": "75DFABD2B871AEFBE3019E895F77D26843A191FED27E00E2EFBE55DC65E7ABAA"
+    }
+  },
+  "after": {
+    "a.csv": {
+      "Bytes": 268,
+      "Sha256": "CFA8DAE7E508109D2974D2EA863747E314C5AAD66C87D9784B9BACDF18AB2423"
+    },
+    "a.duckdb": {
+      "Bytes": 536576,
+      "Sha256": "6694AF9AF00F2EA9421B9E30735DE2D551CEA31C334BBD0B408E074FBB66F374"
+    },
+    "a.parquet": {
+      "Bytes": 1286,
+      "Sha256": "A340B00118657E2F58C386A8DCA9F0F077F677D454B4BE031CAEE948CD7F7550"
+    },
+    "a.sqlite": {
+      "Bytes": 8192,
+      "Sha256": "E147A7BED0EC69E5DB6B904CAEB4BACF3FB8CC3E05DBB8EEF21C48DC64A750D7"
+    },
+    "b.csv": {
+      "Bytes": 264,
+      "Sha256": "6CD8E175420E2E06D73F252303D228733964A52E291A22C1FD7E6CE25C51F5AD"
+    },
+    "b.duckdb": {
+      "Bytes": 536576,
+      "Sha256": "B5B2ED6BC3AB44B92DE439E7300436CBE8358CFD7ACF1DEEBC2DFB68A4D7CD8B"
+    },
+    "b.parquet": {
+      "Bytes": 1257,
+      "Sha256": "2E91E7187C1A61153A89B227A916E5C242AE896D5223063270D47794A9D512D6"
+    },
+    "b.sqlite": {
+      "Bytes": 8192,
+      "Sha256": "547A0392DD12E5B47436F41B21B1DDB960AE54AF7D8ADBF596FB3F8C9294E58B"
+    },
+    "large-a.parquet": {
+      "Bytes": 12892299,
+      "Sha256": "30B1FA98124C5D90D11C69D3E3E68E16EE7A7F042775BE545B3E765E9E0E9BC1"
+    },
+    "large-b.parquet": {
+      "Bytes": 12893606,
+      "Sha256": "75DFABD2B871AEFBE3019E895F77D26843A191FED27E00E2EFBE55DC65E7ABAA"
+    }
+  },
+  "benchmark": {
+    "rowsPerSide": 1000000,
+    "counts": {
+      "Added": 1,
+      "Removed": 1,
+      "Modified": 100
+    },
+    "elapsedMs": 403.7747,
+    "pageMs": 172.3892,
+    "pageRows": 25,
+    "baselineWorking": 62251008,
+    "sampledPeakWorkingBytes": 141512704,
+    "sampledPeakPrivateBytes": 109191168,
+    "sampledPeakManagedBytes": 1386608,
+    "samplePeriodMs": 20,
+    "sampledPeakTempBytes": 0,
+    "processLifetimePeakWorkingBytes": 143282176,
+    "files": {
+      "large-a.parquet": {
+        "Bytes": 12892299,
+        "Sha256": "30B1FA98124C5D90D11C69D3E3E68E16EE7A7F042775BE545B3E765E9E0E9BC1"
+      },
+      "large-b.parquet": {
+        "Bytes": 12893606,
+        "Sha256": "75DFABD2B871AEFBE3019E895F77D26843A191FED27E00E2EFBE55DC65E7ABAA"
+      }
+    }
+  },
+  "evidence": [
+    {
+      "test": "SQLite unavailable without prepared cache",
+      "error": "IO Error: Extension \u0022<spike>\\artifacts\\runs\\20261129T011252838\\work\\empty-extensions\\v1.5.6\\windows_amd64\\sqlite_scanner.duckdb_extension\u0022 not found.\nExtension \u0022sqlite\u0022 is an existing extension.\n\nInstall it first using \u0022INSTALL sqlite\u0022."
+    },
+    {
+      "builtins": [
+        [
+          "icu",
+          "True",
+          "True",
+          "v1.5.6"
+        ],
+        [
+          "parquet",
+          "True",
+          "True",
+          "v1.5.6"
+        ],
+        [
+          "sqlite_scanner",
+          "False",
+          "False",
+          ""
+        ]
+      ]
+    },
+    {
+      "settings": [
+        [
+          "autoinstall_known_extensions",
+          "false"
+        ],
+        [
+          "autoload_known_extensions",
+          "false"
+        ],
+        [
+          "enable_external_access",
+          "true"
+        ],
+        [
+          "extension_directory",
+          "<spike>\\artifacts\\extensions"
+        ],
+        [
+          "memory_limit",
+          "244.1 MiB"
+        ],
+        [
+          "temp_directory",
+          "<spike>\\artifacts\\runs\\20261129T011252838\\work"
+        ],
+        [
+          "threads",
+          "2"
+        ]
+      ],
+      "version": "v1.5.6"
+    },
+    {
+      "extensions": [
+        [
+          "icu",
+          "True",
+          "True",
+          "v1.5.6",
+          "STATICALLY_LINKED",
+          ""
+        ],
+        [
+          "parquet",
+          "True",
+          "True",
+          "v1.5.6",
+          "STATICALLY_LINKED",
+          ""
+        ],
+        [
+          "sqlite_scanner",
+          "True",
+          "True",
+          "5274128",
+          "REPOSITORY",
+          "core"
+        ]
+      ]
+    },
+    {
+      "format": "csv",
+      "leftSchema": {
+        "id": "BIGINT",
+        "txt": "VARCHAR",
+        "amount": "DOUBLE",
+        "day": "DATE",
+        "stamp": "TIMESTAMP",
+        "instant": "TIMESTAMP WITH TIME ZONE"
+      },
+      "rightSchema": {
+        "instant": "TIMESTAMP WITH TIME ZONE",
+        "stamp": "TIMESTAMP",
+        "day": "DATE",
+        "amount": "DOUBLE",
+        "txt": "VARCHAR",
+        "id": "BIGINT"
+      }
+    },
+    {
+      "format": "parquet",
+      "leftSchema": {
+        "id": "BIGINT",
+        "txt": "VARCHAR",
+        "amount": "DOUBLE",
+        "day": "DATE",
+        "stamp": "TIMESTAMP",
+        "instant": "TIMESTAMP WITH TIME ZONE",
+        "nested": "STRUCT(\u0022label\u0022 VARCHAR, items BIGINT[])"
+      },
+      "rightSchema": {
+        "instant": "TIMESTAMP WITH TIME ZONE",
+        "stamp": "TIMESTAMP",
+        "day": "DATE",
+        "amount": "DOUBLE",
+        "txt": "VARCHAR",
+        "id": "BIGINT",
+        "nested": "STRUCT(\u0022label\u0022 VARCHAR, items BIGINT[])"
+      }
+    },
+    {
+      "test": "Nested Parquet requires explicit policy",
+      "error": "nested values require an explicit comparison policy"
+    },
+    {
+      "format": "duck",
+      "leftSchema": {
+        "id": "BIGINT",
+        "txt": "VARCHAR",
+        "amount": "DOUBLE",
+        "day": "DATE",
+        "stamp": "TIMESTAMP",
+        "instant": "TIMESTAMP WITH TIME ZONE"
+      },
+      "rightSchema": {
+        "instant": "TIMESTAMP WITH TIME ZONE",
+        "stamp": "TIMESTAMP",
+        "day": "DATE",
+        "amount": "DOUBLE",
+        "txt": "VARCHAR",
+        "id": "BIGINT"
+      }
+    },
+    {
+      "format": "sqlite",
+      "leftSchema": {
+        "id": "BIGINT",
+        "txt": "VARCHAR",
+        "amount": "DOUBLE",
+        "day": "VARCHAR",
+        "stamp": "VARCHAR",
+        "instant": "VARCHAR"
+      },
+      "rightSchema": {
+        "id": "BIGINT",
+        "txt": "VARCHAR",
+        "amount": "DOUBLE",
+        "day": "VARCHAR",
+        "stamp": "VARCHAR",
+        "instant": "VARCHAR"
+      }
+    },
+    {
+      "test": "duck attached UPDATE refused",
+      "error": "Invalid Input Error: Cannot execute statement of type \u0022UPDATE\u0022 on database \u0022duck_a\u0022 which is attached in read-only mode!"
+    },
+    {
+      "test": "duck attached DDL refused",
+      "error": "Invalid Input Error: Cannot execute statement of type \u0022CREATE\u0022 on database \u0022duck_a\u0022 which is attached in read-only mode!"
+    },
+    {
+      "test": "sqlite attached UPDATE refused",
+      "error": "Invalid Input Error: Cannot execute statement of type \u0022UPDATE\u0022 on database \u0022sqlite_a\u0022 which is attached in read-only mode!"
+    },
+    {
+      "test": "sqlite attached DDL refused",
+      "error": "Invalid Input Error: Cannot execute statement of type \u0022CREATE\u0022 on database \u0022sqlite_a\u0022 which is attached in read-only mode!"
+    },
+    {
+      "test": "Reject duplicate keys before join",
+      "error": "duplicate key; choose a unique key"
+    },
+    {
+      "test": "Reject NULL keys before join",
+      "error": "null key; choose a complete key"
+    },
+    {
+      "test": "Reject absent key column",
+      "error": "schema mismatch; explicit mapping required"
+    },
+    {
+      "test": "Reject incompatible BLOB/VARCHAR",
+      "error": "schema mismatch; explicit mapping required"
+    },
+    {
+      "test": "Reject implicit numeric key coercion",
+      "error": "schema mismatch; explicit mapping required"
+    },
+    {
+      "test": "Reject empty textual key",
+      "error": "empty key; choose a complete key"
+    },
+    {
+      "test": "Reject NaN key",
+      "error": "NaN key; choose a complete key"
+    },
+    {
+      "test": "Reject added or removed column until mapped",
+      "error": "schema mismatch; explicit mapping required"
+    },
+    {
+      "plan": [
+        [
+          "physical_plan",
+          "\u250C\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502    UNGROUPED_AGGREGATE    \u2502\n\u2502    \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500   \u2502\n\u2502        Aggregates:        \u2502\n\u2502        count_star()       \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252C\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\u250C\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502           FILTER          \u2502\n\u2502    \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500   \u2502\n\u2502  ((id IS NULL) OR (id IS  \u2502\n\u2502    NULL) OR (payload IS   \u2502\n\u2502   DISTINCT FROM payload)) \u2502\n\u2502                           \u2502\n\u2502       ~200,000 rows       \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252C\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\u250C\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502         HASH_JOIN         \u2502\n\u2502    \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500   \u2502\n\u2502      Join Type: FULL      \u2502\n\u2502    Conditions: id = id    \u251C\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502                           \u2502              \u2502\n\u2502      ~1,000,000 rows      \u2502              \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252C\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518              \u2502\n\u250C\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\u250C\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502        READ_PARQUET       \u2502\u2502        READ_PARQUET       \u2502\n\u2502    \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500   \u2502\u2502    \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500   \u2502\n\u2502         Function:         \u2502\u2502         Function:         \u2502\n\u2502        READ_PARQUET       \u2502\u2502        READ_PARQUET       \u2502\n\u2502                           \u2502\u2502                           \u2502\n\u2502        Projections:       \u2502\u2502        Projections:       \u2502\n\u2502             id            \u2502\u2502             id            \u2502\n\u2502          payload          \u2502\u2502          payload          \u2502\n\u2502                           \u2502\u2502                           \u2502\n\u2502      ~1,000,000 rows      \u2502\u2502      ~1,000,000 rows      \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n"
+        ]
+      ]
+    },
+    {
+      "test": "Direct DuckDB DELETE refused",
+      "error": "Invalid Input Error: Cannot execute statement of type \u0022DELETE\u0022 on database \u0022a\u0022 which is attached in read-only mode!"
+    }
+  ],
+  "environment": {
+    "os": "Microsoft Windows NT 10.0.26300.0",
+    "architecture": "X64",
+    "framework": ".NET 10.0.15",
+    "logicalProcessors": 12,
+    "availableMemoryBytes": 25676767232
+  }
+}

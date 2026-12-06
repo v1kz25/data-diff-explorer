@@ -1,0 +1,52 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:DataDiffExplorer.Desktop" x:Class="DataDiffExplorer.Desktop.SourceSelectionView"
+             x:DataType="local:SourceSelectionViewModel" KeyboardNavigation.TabNavigation="Local">
+  <Border Background="White" CornerRadius="10" Padding="18">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Spacing="10">
+        <TextBlock Text="{Binding Title}" FontSize="20" FontWeight="SemiBold" Foreground="#182338" />
+        <TextBlock Text="Formato" />
+        <ComboBox ItemsSource="{Binding Formats}" SelectedItem="{Binding Format, Mode=TwoWay}" HorizontalAlignment="Stretch" AutomationProperties.Name="Formato de fuente" />
+        <TextBlock Text="Archivo local (puedes pegar la ruta completa)" />
+        <TextBox Text="{Binding PathText, Mode=TwoWay}" PlaceholderText="C:\datos\archivo" AutomationProperties.Name="Ruta del archivo local" />
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <Button Content="Cargar archivo" Click="LoadSource" IsEnabled="{Binding CanLoad}" />
+          <Button Content="Buscar…" Click="BrowseSource" />
+        </StackPanel>
+        <Grid IsVisible="{Binding IsCsv}" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="4">
+          <TextBlock Text="Delimitador CSV" /><TextBlock Grid.Column="1" Text="Marcador NULL sin comillas" />
+          <ComboBox Grid.Row="1" ItemsSource="{Binding Delimiters}" SelectedItem="{Binding Delimiter, Mode=TwoWay}" HorizontalAlignment="Stretch" AutomationProperties.Name="Delimitador CSV" />
+          <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding NullMarker, Mode=TwoWay}" AutomationProperties.Name="Marcador NULL CSV" />
+        </Grid>
+        <TextBlock Text="Tabla" />
+        <ComboBox ItemsSource="{Binding Tables}" SelectedItem="{Binding SelectedTable, Mode=OneWay}" SelectionChanged="TableChanged"
+                  PlaceholderText="Selecciona una tabla física" HorizontalAlignment="Stretch" AutomationProperties.Name="Tabla de fuente" />
+        <TextBlock Text="Clave (sin selección automática)" />
+        <ComboBox ItemsSource="{Binding Columns}" SelectedItem="{Binding SelectedKey, Mode=TwoWay}" IsEnabled="{Binding CanSelectKey}"
+                  PlaceholderText="Selecciona una columna clave" HorizontalAlignment="Stretch" AutomationProperties.Name="Clave de fuente" />
+        <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Foreground="#34425A" AutomationProperties.LiveSetting="Polite" />
+        <Expander Header="Tipos CSV: elige y confirma, sin inferencia" IsVisible="{Binding IsCsv}" IsExpanded="True" HorizontalAlignment="Stretch">
+          <StackPanel Spacing="8">
+            <ItemsControl ItemsSource="{Binding CsvColumns}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="local:CsvColumnChoice">
+                  <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="0,4">
+                    <TextBlock Text="{Binding Name}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1" ItemsSource="{x:Static local:CsvColumnChoice.Types}" SelectedItem="{Binding SelectedType, Mode=TwoWay}" HorizontalAlignment="Stretch" AutomationProperties.Name="Tipo de columna CSV" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button Content="Confirmar estos tipos CSV" Click="ConfirmCsv" IsEnabled="{Binding CanConfirmCsv}" />
+          </StackPanel>
+        </Expander>
+        <TextBlock Text="Esquema de la tabla" FontWeight="SemiBold" />
+        <ItemsControl ItemsSource="{Binding Columns}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,4" /></DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
+  </Border>
+</UserControl>

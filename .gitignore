@@ -9,3 +9,6 @@ TestResults/
 *.pdb
 .DS_Store
 Thumbs.db
+.tools/
+spikes/duckdb-readonly/artifacts/
+tools/RowDiffBenchmark/artifacts/

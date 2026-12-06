@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "reviewedOn": "2026-12-06",
+  "target": "win-x64",
+  "scope": "Technical license/notice review of pinned NuGet payload and native upstream sources; not a legal opinion or link-level SBOM",
+  "packages": [
+    {
+      "package": "Apache.Arrow.Scalars/23.0.0",
+      "nugetSha512": "kKq1c/dHHHLzwqgHgTzMEm/IwGtKAnNhgQA0W7Tze//qoZNZlTK3lufWlXDoh1kAEDZqZc83rikkfI61pxMgSg=="
+    },
+    {
+      "package": "Apache.Arrow/23.0.0",
+      "nugetSha512": "wFn3TJnSL88qZIZrHt3X4bXnteWpZNi4LrOq4835o+w5yWojdwk4L9hL55mh3kbzyBlhnfFZ/O10jbl4rRxTCw=="
+    },
+    {
+      "package": "Avalonia.Angle.Windows.Natives/2.1.27548.20260419",
+      "nugetSha512": "j3QyVAPEDkI4/jp3rEpbvi5Q4CwBRJLV0jO/QlRuDU8t7415herWcNxcjh7VZ6xTpTx4gZvz+unnBe4h86PdyA=="
+    },
+    {
+      "package": "Avalonia.Desktop/12.2.0",
+      "nugetSha512": "oMC8BB+N7Q155JvNOF5UxEdKvt5meENRoEaHmj+dJYWKHxo4JX/B+BsOgrGzydloadtwkRt8YLRfiEeAHRQADA=="
+    },
+    {
+      "package": "Avalonia.FreeDesktop.AtSpi/12.2.0",
+      "nugetSha512": "Z8eAxhOBjpoebA87yu/cncAIFH246LszRNp/CJN+5qMfowlRkhKv+vo0YeFVHPOgvO6YhStT3wiS5SEc79UbkQ=="
+    },
+    {
+      "package": "Avalonia.FreeDesktop/12.2.0",
+      "nugetSha512": "t8QetAxVq57JuICyvL+Z6WCp/O9jhGGvbJ0AcRNxpnIBqEDzktTXgA4WGDY0KguYbqnoxQzebHODYCW71+qpxA=="
+    },
+    {
+      "package": "Avalonia.HarfBuzz/12.2.0",
+      "nugetSha512": "tNGtcvUrJIOUgRGHf/7oDUVBFvt5N+RD7YRNgxujwIVOmlQ92wxGn5FziBO6UdK+ApfqR9ldX3hFCzOwTfWi2Q=="
+    },
+    {
+      "package": "Avalonia.Native/12.2.0",
+      "nugetSha512": "PHCRaRw5bvja42Tmu5tVKUImUGbFiuXKBW/UDFyzuEGHA23cyQg4Tc4D6JkeD3F8jCb8X5nP6hIMiPS8AAqtQw=="
+    },
+    {
+      "package": "Avalonia.Remote.Protocol/12.2.0",
+      "nugetSha512": "iKBJPBzRu1sS53/WvGuvyS3tXIWDi2pwnj99FvWrRwgECW9oCPXnPZtD29sZHRTHzOI+LpoegD/NwiNqDa7Ayw=="
+    },
+    {
+      "package": "Avalonia.Skia/12.2.0",
+      "nugetSha512": "CLXxvkXsTsGXgjzsm0QzTUdrSUVZ3aRLGJ2/035n+kCAWwnEXj0gwxBzPdmb0t8zHBV6Heku1KsKnABe/ViIBg=="
+    },
+    {
+      "package": "Avalonia.Themes.Fluent/12.2.0",
+      "nugetSha512": "twfExbd9JIO74IksCdepEAZKFNsLrT1awyMal1bCz5f8iL4dnNtphGKCo15aZcmuL6clupyxbWelFInVvOKUuQ=="
+    },
+    {
+      "package": "Avalonia.Win32/12.2.0",
+      "nugetSha512": "y2A3WmVh4jfPLwS+G/SGDsLUfT0pFSxX5a/ha4wlDl3lIMDzqFFFntF9kUydXBnA2mtlYsVljs+e87DdAPGgRA=="
+    },
+    {
+      "package": "Avalonia.X11/12.2.0",
+      "nugetSha512": "qFUfTiLMOHrpfl2QJLsSegN8FF5U/5AUBUYSnD3Lv5mTIf5sb5PyIApNZDGNQHR4Knin2wYNAcI4YTPI0XQ/3g=="
+    },
+    {
+      "package": "Avalonia/12.2.0",
+      "nugetSha512": "858vrFzxerrmvAPJWW1sRLStkuy5IJ3fyGPBlj9jI6qS309KPSYMT09yLPPjLAE5BNXRAGMJN/qP1ZilUqcgJg=="
+    },
+    {
+      "package": "DuckDB.NET.Bindings.Full/1.5.6.1",
+      "nugetSha512": "bYOJGMU5zf2G8fWKluRRBmEX9SbYMrtPz29//kjLGSRUQ0rk14r7VO0NzfSBNCauultX51Xj8YMMlHwIS8w9nQ=="
+    },
+    {
+      "package": "DuckDB.NET.Data.Full/1.5.6.1",
+      "nugetSha512": "IgsVf+Aho2cjlUAMCBBlWGOMxwM8RUGqglF7ZIiSYuDFgcJythrOlGp9svL8Li9bffKTw+xCCOPCv7lkWuss1Q=="
+    },
+    {
+      "package": "HarfBuzzSharp.NativeAssets.Win32/8.3.1.3",
+      "nugetSha512": "FWqyRqea61CWcrEMEJofop5Zs60euXE6wzHi8RtrrEt6lry3Zaji2k0/WbtU1bZI6HCurk0iVDusoosXywRvzw=="
+    },
+    {
+      "package": "HarfBuzzSharp/8.3.1.3",
+      "nugetSha512": "hJOzboi+7fyA4S8T47mG+x5VYMTI34bmcsHK0kpiP6Nq3JoagvVm/aN4T3otWJddECc+plt7yxGa/BJrEaRSyA=="
+    },
+    {
+      "package": "MicroCom.Runtime/0.11.7",
+      "nugetSha512": "nyV9fBugIHTZy77hY/W9r45ADqaccQZ76eorEozGzR52ZV0pgDi2IZw6DJgxtPb+FOPHBEQPQvG5x7YKzVMY1Q=="
+    },
+    {
+      "package": "Microsoft.NETCore.App.Runtime.win-x64/10.0.15",
+      "nugetSha512": "MEGAkRGHrAXYA2t/Lo0mDxH+/O5NLqgWTcVh70iOZJTpoOCL/jKfOgDqYoDi3W9WcnviL4DhMl+5lWC8cxttSw=="
+    },
+    {
+      "package": "SkiaSharp.NativeAssets.Win32/3.119.4",
+      "nugetSha512": "RFv9fJMFUi44URCmcqQ/Fay/s2tcmFxa9UDbU0+ZzrOn3fkzogWH7gUnsU7fGxnLmxZ+eBvqJ1yis7d9mgJZzw=="
+    },
+    {
+      "package": "SkiaSharp/3.119.4",
+      "nugetSha512": "cSkl+6zfvTTF18Brzlsq4ZxQYtz0AAqlfsLERrS2zWgnxYFTAn4cYJDsJk8Jl7NH9EWZlciMIdsJTE2SQMqVpQ=="
+    },
+    {
+      "package": "Tmds.DBus.Protocol/0.94.1",
+      "nugetSha512": "l6HQm/Ny4TygH7dxUpTj9G9WoiIGCQuceI3zN2gXBrKhSz2Spb5Jlxb9pARJrSPbxySW65hIy9kq6u1XZGU5jA=="
+    }
+  ],
+  "nativeBinaries": [
+    {
+      "path": "av_libglesv2.dll",
+      "sha256": "53191A77FE783CD757CA7767077C2A64A662E7043777A5B4AB74980D4A0B73E3"
+    },
+    {
+      "path": "duckdb.dll",
+      "sha256": "7E90BDEF028D57B45490D6F53530E3C012A5D9ABDC4C6723449200663DC84ED0"
+    },
+    {
+      "path": "libHarfBuzzSharp.dll",
+      "sha256": "145ADE963EBA427027D5E1381DB5D51A0EF9E98E9FEF9EFBFA6074CA20DA246F"
+    },
+    {
+      "path": "libSkiaSharp.dll",
+      "sha256": "7DEC3BA900AB353491E6446F0083739924C6F8DD668832E2F09D38EBFFDBBE1C"
+    },
+    {
+      "path": "extensions/v1.5.6/windows_amd64/sqlite_scanner.duckdb_extension",
+      "sha256": "8EA084754E9BA052E072B351E64A52B8DFC9498D1E0A18EF421C2C793C5AF2A1"
+    }
+  ],
+  "duckdbSourceId": "069cc9f9b5",
+  "duckdbBuiltins": [
+    "autocomplete",
+    "core_functions",
+    "icu",
+    "json",
+    "parquet"
+  ],
+  "excludedComponents": [
+    "DuckDB tpch/tpcds: runtime metadata NOT_INSTALLED; no benchmark generator distributed",
+    "RapidJSON bin/jsonchecker: test executable absent from payload; JSON license does not apply to RapidJSON headers",
+    "VirtualBox/Windows evaluation/SDK/test tooling: not included in application package"
+  ]
+}

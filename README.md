@@ -1,6 +1,6 @@
 # data-diff-explorer
 
-> Estado: planificación inicial. **Aún no hay MVP implementado**.
+> Estado: lectores locales y selección de esquemas/claves disponibles. El #8 conecta el diff paginado a la ventana para **tablas DuckDB planas compatibles**; los demás formatos permiten revisar esquema y clave.
 
 Aplicación de escritorio read-only para comparar datasets CSV/Parquet y tablas SQLite/DuckDB.
 
@@ -8,9 +8,17 @@ Aplicación de escritorio read-only para comparar datasets CSV/Parquet y tablas 
 
 Identificar cambios de esquema, registros y calidad entre dos conjuntos de datos locales sin alterar los originales.
 
-## Stack provisional
+## Stack evaluado
 
-C#/.NET + Avalonia + DuckDB.NET (validar versiones, licencia del toolkit y distribución). La versión concreta y la idoneidad se validarán en el primer spike técnico.
+C#/.NET 10 + Avalonia 12.2.0 + DuckDB.NET 1.5.6.1. El [spike #1](docs/DUCKDB_SPIKE.md) recomienda continuar con un contrato plano y claves válidas; documenta pruebas read-only, licencias, requisitos offline y límites. El issue #2 añade una ventana y publicación local iniciales.
+
+La ventana permite seleccionar explícitamente CSV/Parquet/SQLite/DuckDB locales, elegir tabla y columna clave por lado, ver tipos y diferencias de esquema y advertir claves ambiguas. CSV exige confirmar sus tipos antes de elegir clave; no hay inferencia automática. El catálogo está limitado a 100 tablas físicas por archivo. No edita datos ni abre automáticamente archivos del usuario. Pruebas y comandos: [desarrollo](docs/DEVELOPMENT.md).
+
+El [núcleo de diff #4](docs/ROW_DIFF.md) clasifica altas/bajas/modificaciones y conserva un resultado local para devolver páginas repetibles, con cancelación y entradas read-only. La [revisión visual #8](docs/DIFF_REVIEW.md) muestra hasta 50 diferencias, detalle y navegación anterior/siguiente. Solo tablas DuckDB planas están integradas en el diff por ahora; se rechazan tipos/columnas incompatibles y claves ambiguas.
+
+El [informe local #9](docs/LOCAL_REPORT.md) exporta el snapshot validado a JSON, con resumen, esquema, evidencia de claves y valores antes/después. Admite hasta 100.000 diferencias y 256 MiB, sin sobrescribir ni truncar; no exporta rutas de entrada ni SQL.
+
+El [#6](docs/LOCAL_READERS.md) incorpora lectores Core para CSV/Parquet/SQLite/DuckDB, con catálogo, esquema, muestras acotadas y validación de clave. El [#7](docs/DATASET_SELECTION.md) los integra en la selección de la ventana. Su lectura no implica soporte de diff de filas para CSV/Parquet/SQLite; esa integración sigue pendiente.
 
 ## MVP previsto
 
@@ -31,7 +39,9 @@ C#/.NET + Avalonia + DuckDB.NET (validar versiones, licencia del toolkit y distr
 
 - Ver [roadmap](docs/ROADMAP.md), [guía de desarrollo](docs/DEVELOPMENT.md) y [AGENTS.md](AGENTS.md).
 - El punto de entrada son los GitHub Issues, no implementar el MVP de golpe.
-- Desarrollo principalmente desde Windows 11; sin infraestructura de pago.
+- Desarrollo principalmente desde Windows 11; sin infraestructura de pago. Preparación: `./scripts/dev.ps1 prepare`; tests: `./scripts/dev.ps1 test`; ventana: `./scripts/dev.ps1 run`.
+- [CI y corpus de regresión](docs/CI.md): `./scripts/ci.ps1` prepara herramientas, analiza, ejecuta tests sintéticos y comprueba la publicación local. GitHub usa únicamente runner Windows estándar del repositorio público, sin subir artefactos.
+- [Distribución experimental v0.1.0](docs/EXPERIMENTAL_CANDIDATE.md): ZIP autocontenido Windows x64 verificado en VM sin runtime adicional. [Descargas y notas](https://github.com/v1kz25/data-diff-explorer/releases/tag/v0.1.0). Diff de filas exclusivamente DuckDB plano; los demás formatos permiten revisar esquema y clave.
 
 ## Riesgos
 
@@ -45,4 +55,4 @@ Escalabilidad, colisiones en keys, semántica NULL/NaN/timestamp, tipos anidados
 
 ## Licencia
 
-**Pendiente de decisión.** Este repositorio se publica sin archivo LICENSE por ahora. Ser público en GitHub no otorga automáticamente permiso para copiar, modificar o redistribuir su contenido.
+El código del proyecto se distribuye bajo [MIT](LICENSE), con Copyright (c) 2026 Pablo Viqueira, por decisión expresa del propietario el 06/12/2026. Las dependencias conservan sus propias licencias y avisos; ver [dependencias](docs/DEPENDENCIES.md). La licencia del código no sustituye la revisión del paquete binario ni aprueba una release.

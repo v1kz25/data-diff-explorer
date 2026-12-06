@@ -1,6 +1,6 @@
 # Roadmap — data-diff-explorer
 
-No hay implementación aún. Este plan es orientativo; cada fase requiere validar la anterior.
+Hay un [PoC aislado del issue #1](DUCKDB_SPIKE.md), una ventana básica del #2, validación de esquemas/claves #3 y un [núcleo de diff #4](ROW_DIFF.md), conectado a la [revisión visual #8](DIFF_REVIEW.md) para DuckDB plano. Este plan es orientativo; cada fase requiere validar la anterior.
 
 1. **Validación técnica / PoC**: validar el hueco real y dependencias
 2. **Configuración inicial**: crear base mínima verificable
@@ -11,10 +11,16 @@ No hay implementación aún. Este plan es orientativo; cada fase requiere valida
 
 ## Primeras tareas
 
-- Validar lectura read-only y comparación eficiente con DuckDB.NET
-- Inicializar aplicación mínima Avalonia en .NET
-- Comparar esquemas y claves de dos datasets
-- Implementar diff de filas paginado y no destructivo
+- Spike #1: lectura read-only y comparación eficiente comprobadas con límites documentados
+- Base #2: aplicación mínima Avalonia con consulta read-only de metadatos DuckDB
+- #3: comparación de esquemas y claves comprobada, incluido smoke manual
+- #4: núcleo de diff paginado DuckDB con cancelación y snapshot local verificado
+- #6: lectores Core de los cuatro formatos con límites explícitos
+- #7: selección visual de formatos/tablas, tipos CSV confirmados y claves explícitas con bloqueo de ambigüedad
+- #8: revisión paginada DuckDB, detalle, progreso y cancelación; otros formatos aún sin diff integrado
+- #9: informe JSON local reproducible desde el snapshot validado, sin sobrescritura y con límites explícitos
+- #10: CI Windows estándar gratuito, analizadores SDK y corpus sintético de regresión/read-only
+- #11: distribución experimental v0.1.0 con MIT, avisos/revisión técnica de terceros, ZIP exacto y smoke en VM Windows 11 sin runtime adicional, cierre 0 e inventarios intactos. Publicación autorizada; continuación secuencial #12–#19 hasta v1.0.0, con pruebas y PR por issue
 
 ## Principio de alcance
 
