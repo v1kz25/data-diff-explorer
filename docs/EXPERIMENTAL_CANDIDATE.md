@@ -1,6 +1,6 @@
-# Candidato experimental local — issue #11 (en revisión)
+# Distribución experimental v0.1.0 — issue #11
 
-Este trabajo prepara el producto existente para revisar su distribución; **no aprueba una prerelease pública**, no crea tags ni avanza a #12. El propietario confirmó MIT el 06/12/2026 y se añadió LICENSE al código del proyecto. La preparación está en una rama feature/11 desde develop. La PR de release hacia main debe esperar los gates de abajo; esta PR de preparación va a develop y queda en borrador mientras falten la revisión final de redistribución y el candidato con licencia incluida.
+El propietario autorizó el 06/12/2026 publicar la versión experimental y continuar los issues del roadmap con fusiones verificadas. MIT fue elegida expresamente, Copyright (c) 2026 Pablo Viqueira. La preparación #11 va a develop; la estabilización usa release/0.1.0 hacia main y sincronización posterior a develop. La autorización no sustituye los gates técnicos de cada artefacto.
 
 ## Qué contiene y qué soporta
 
@@ -27,9 +27,34 @@ PowerShell 7 desde la raíz; sin cambiar políticas de Windows ni herramientas g
 
 Cada ejecución crea un directorio nuevo en `.tools/candidates/<UTC>`, sin sobrescribir otros candidatos. Contiene `payload/`, ZIP, `extracted/`, `candidate.json` y SHA256SUMS. Publica sin PDB del proyecto y excluye únicamente PDB nativos opcionales de la carpeta recién creada (Skia/HarfBuzz: 104.951.808 bytes), conservando el caché NuGet. No se empaquetan SDK, tests, datos privados o credenciales.
 
-`third-party/` reúne metadata, hashes de paquetes, licencias/avisos proporcionados por los NuGet y 39 textos suplementarios oficiales fijados por commit/hash. Incluye los avisos del runtime .NET y los nativos Skia/HarfBuzz/ANGLE. El manifiesto enumera SHA256/tamaño de todos los archivos excepto él mismo; su propio hash se registra fuera en candidate.json. Se comprueba cada archivo después de extraer el ZIP a una carpeta nueva. Eso verifica integridad del artefacto exacto, **no** reconstrucciones byte a byte idénticas entre máquinas (timestamps ZIP/imagen del SDK pueden variar).
+`third-party/` reúne metadata, hashes de paquetes, licencias/avisos proporcionados por los NuGet y 48 textos suplementarios oficiales fijados por commit/hash. Incluye los avisos del runtime .NET y los nativos Skia/HarfBuzz/ANGLE. El manifiesto enumera SHA256/tamaño de todos los archivos excepto él mismo; su propio hash se registra fuera en candidate.json. Se comprueba cada archivo después de extraer el ZIP a una carpeta nueva. Eso verifica integridad del artefacto exacto, **no** reconstrucciones byte a byte idénticas entre máquinas (timestamps ZIP/imagen del SDK pueden variar).
 
-## Artefacto local medido y comprobado
+## Candidato final con MIT y revisión de terceros
+
+Generado desde `d148da6914d961c811db8fda45fb7b55240ac718`, revisión `20261206T151315006`. Contiene LICENSE, THIRD_PARTY_NOTICES.md y revisión técnica con 23 paquetes/digests y cinco binarios nativos/SHA256. El empaquetador rechaza dependencias o binarios diferentes de los revisados. Ver [alcance y atribuciones](THIRD_PARTY_NOTICES.md): no es una opinión legal ni SBOM del enlace.
+
+| Dato | Resultado |
+| --- | --- |
+| Archivos / bytes extraídos | 343 / 171.125.036 |
+| Bytes ZIP | 71.141.568 |
+| SHA256 ZIP | `35E85315361F067ABD317F60F1B8E4379CE4452E768387E016AC1C58B6904A32` |
+| SHA256 manifiesto | `5FB5EE653C6C05A867C7E0701A36B5C6ECC8E4147E4DE95D632E683AB0273F12` |
+| Preparación/empaquetado | 48 avisos fijados verificados; publish sin restore, hashes nativos/NuGet y round-trip correctos |
+
+Regresión local de este código: `./scripts/dev.ps1 test`, 58/58 correctas, 0 omitidas, build sin avisos/errores. No hay cambios en src/tests respecto al candidato anterior; los tres ejecutables del proyecto se recompilaron y tienen hashes distintos. La prueba del artefacto final se registra separadamente del smoke histórico siguiente.
+
+### Prueba del ZIP final en la VM
+
+El 06/12/2026 se verificaron dentro del invitado el SHA256 del ZIP final `35E85315361F067ABD317F60F1B8E4379CE4452E768387E016AC1C58B6904A32`, el hash externo de su manifiesto y sus 343 archivos. Se extrajo en una carpeta nueva. Cuenta normal (`isElevated=false`), sin añadir SDK/runtime/VC++/Guest Additions y con red desconectada. `coreclr.dll`, Skia y HarfBuzz se cargaron desde esa carpeta.
+
+La GUI abrió sin selecciones; se eligieron `a.duckdb`/`b.duckdb`, `main.data` e `id` en ambos lados. Claves únicas/completas, esquemas compatibles y aviso de orden distinto. Diff: **1 añadida (4), 1 eliminada (3), 1 modificada (2), 0 desconocidas**. Se seleccionó el detalle de la modificación y se distinguieron NULL, cadena vacía y lados ausentes. Cierre normal con código **0**. Inventarios antes/después: **343 archivos del paquete y 8 entradas idénticos**, sin adicionales. [Resumen de evidencia](evidence/experimental-candidate.json).
+
+Esta repetición cubre arranque, validación DuckDB, diff/detalle y cierre. Exportación, cuatro lectores y reapertura corresponden al smoke histórico documentado debajo, no a una repetición con el ZIP nuevo. El código de aplicación no cambió en #11; las 58 regresiones y el CI verifican ese código. No se ejecutó esa suite dentro de la VM.
+
+El laboratorio necesitó corregir el cargador óptico sin espera de teclado y retirar el atributo de solo lectura heredado del DVD únicamente de sus propios archivos de observación/copia. VirtualBox falló al apagar Windows PE; se conservaron registros y se repitió la transferencia. La prueba final del producto sí terminó con código 0 e integridad comprobada. No se cambiaron protecciones del host ni entradas de datos para resolverlo. Registros privados en `.tools/vm-validation/completed-final-session-serial.jsonl` y `verified-final-session.json`; no se distribuyen VM, credenciales o capturas.
+
+`candidate.json` y CANDIDATE-README conservan el estado al generar el ZIP (prueba/publicación aún pendientes entonces); la evidencia posterior y autorización quedan aquí, sin alterar el artefacto. El paquete público conservará exactamente ese SHA256.
+## Artefacto histórico medido y comprobado
 
 Revisión `20261205T033847285`, binarios construidos desde `ea1879062d22d2d87088087e861ca84c442a7220` (develop tras #10). Las herramientas/documentación de esta PR se revisan aparte; el candidato no afirma incluir un futuro commit de la PR.
 
@@ -88,17 +113,17 @@ La plantilla había dejado el teclado en en-US pese al idioma español y el auto
 
 El observador usó PowerShell/.NET Framework incluido en Windows para hashes/inventarios, registró la elevación del token y envió únicamente evidencia sintética por el puerto serie virtual; no instaló el SDK ni proporcionó el runtime moderno al producto. Registros privados: `.tools/vm-validation/completed-first-session-serial.jsonl` y `verified-first-session.json`. Se comprobó el manifiesto del paquete incluyendo su hash externo, no solo igualdad antes/después. La evidencia read-only se complementa con las aperturas `READ_ONLY` y pruebas negativas del corpus existente; los hashes por sí solos no prueban ausencia de intentos de escritura.
 
-El ZIP y su `candidate.json` original no se modificaron después del empaquetado. Su `cleanMachineVerified=false` es el estado histórico al crear el candidato; esta sección y los registros posteriores recogen la prueba ya completada. La decisión de licencia propia se resolvió después: MIT, confirmada por el propietario el 06/12/2026. El empaquetador incorpora LICENSE en los candidatos nuevos; este ZIP histórico conserva su hash y no contiene ese nuevo archivo. Antes de publicar hace falta generar y verificar el candidato con la licencia incluida, completar la revisión de terceros y obtener aprobación de publicación. No se extrapola a otra build/hardware, DPI/accesibilidad completos, instalador firmado ni diff de otros formatos. Esta actualización cambia documentación. La suite automática se verifica en CI (58/58 correctos, 0 omitidos en b8c2895); dentro de la VM se ejecutó el smoke del artefacto exacto, sin atribuirle una ejecución de esa suite.
+El ZIP y su `candidate.json` original no se modificaron después del empaquetado. Su `cleanMachineVerified=false` es el estado histórico al crear el candidato; esta sección y los registros posteriores recogen la prueba ya completada. La decisión de licencia propia se resolvió después: MIT, confirmada por el propietario el 06/12/2026. El empaquetador incorpora LICENSE en los candidatos nuevos; este ZIP histórico conserva su hash y no contiene ese nuevo archivo. El candidato final con licencia, la revisión técnica de terceros y la autorización posterior están documentados arriba; este párrafo conserva el contexto histórico. No se extrapola a otra build/hardware, DPI/accesibilidad completos, instalador firmado ni diff de otros formatos. Esta actualización cambia documentación. La suite automática se verifica en CI (58/58 correctos, 0 omitidos en b8c2895); dentro de la VM se ejecutó el smoke del artefacto exacto, sin atribuirle una ejecución de esa suite.
 
 ## Gates de publicación y siguiente paso
 
 - [x] Build/regresiones de develop correcto y publicación autocontenida medida.
 - [x] ZIP/manifiesto/round-trip y smoke limitado del artefacto exacto en Windows 11 de desarrollo.
 - [x] Licencias/avisos suministrados y textos fuente suplementarios incluidos con procedencia/hash.
-- [x] Smoke completo del candidato exacto en VM Windows 11 sin SDK/runtime adicional ni VC++ redistribuible instalado; resultados y límites arriba.
+- [x] Smoke completo del candidato histórico exacto en VM Windows 11 sin SDK/runtime adicional ni VC++ redistribuible instalado; resultados y límites arriba.
 - [x] MIT confirmada expresamente por el propietario el 06/12/2026; Copyright (c) 2026 Pablo Viqueira, en LICENSE.
-- [ ] Generar y verificar el candidato final con LICENSE incluido, conservando el ZIP histórico ya probado.
-- [ ] Revisión final de atribuciones nativas/redistribución: el inventario fuente es conservador, no una SBOM verificada del enlace de cada DLL. `thirdPartyAuditComplete=false` sigue visible; no se presenta como auditoría legal final.
-- [ ] Aprobación explícita de versión, tag/release y distribución pública, después de resolver los anteriores.
+- [x] Candidato final con LICENSE incluido: hashes/round-trip y smoke DuckDB real en VM, cierre 0 e inventarios intactos; ZIP histórico conservado.
+- [x] Revisión técnica de atribuciones nativas/redistribución fijada en candidate-license-review.json y THIRD_PARTY_NOTICES.md; alcance limitado y no opinión legal/SBOM de enlace.
+- [x] Autorización expresa del propietario para publicar la versión y continuar con los issues/fusiones verificados; no exime de completar la verificación final.
 
-El #11 permanece abierto y la PR de preparación en borrador; no se fusiona como criterio completado ni se empieza #12 mientras falten estas validaciones/decisiones. Tras validarlas, preparar la rama release y PR a main según Gitflow; publicar solo tras aprobación específica y sincronizar a develop mediante otra PR. No hay auto-merge, borrado de ramas ni tags/releases automáticos.
+Gates técnicos y decisión del propietario completados para esta distribución experimental. Integrar PR #29 a develop, preparar release/0.1.0 y PR a main, publicar el ZIP exacto y sus checksums como prerelease v0.1.0 y sincronizar main a develop mediante PR. Siguiente issue autorizado: #12, tipos especiales, en una rama/PR propia. Sin auto-merge ni borrado de ramas.

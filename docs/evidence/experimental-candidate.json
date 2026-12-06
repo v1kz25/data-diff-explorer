@@ -1,0 +1,18 @@
+{
+  "zipSha256": "35E85315361F067ABD317F60F1B8E4379CE4452E768387E016AC1C58B6904A32",
+  "manifestVerified": true,
+  "fileCount": 343,
+  "isElevated": false,
+  "exitCode": 0,
+  "appChanges": 0,
+  "inputChanges": 0,
+  "inputCount": 8,
+  "observedDiff": {
+    "added": 1,
+    "removed": 1,
+    "modified": 1,
+    "unknown": 0
+  },
+  "observedDetail": "key 2; NULL versus empty; absent row sides visible",
+  "scope": "Final ZIP startup, explicit DuckDB schema/key validation, diff/detail and normal close; historical report/four-reader/reopen smoke remains separate"
+}
