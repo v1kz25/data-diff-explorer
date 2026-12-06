@@ -20,6 +20,7 @@ Hay un [PoC aislado del issue #1](DUCKDB_SPIKE.md), una ventana básica del #2, 
 - #8: revisión paginada DuckDB, detalle, progreso y cancelación; otros formatos aún sin diff integrado
 - #9: informe JSON local reproducible desde el snapshot validado, sin sobrescritura y con límites explícitos
 - #10: CI Windows estándar gratuito, analizadores SDK y corpus sintético de regresión/read-only
+- #11: distribución experimental v0.1.0 con MIT, avisos/revisión técnica de terceros, ZIP exacto y smoke en VM Windows 11 sin runtime adicional, cierre 0 e inventarios intactos. Publicación autorizada; continuación secuencial #12–#19 hasta v1.0.0, con pruebas y PR por issue
 
 ## Principio de alcance
 

@@ -41,6 +41,7 @@ El [#6](docs/LOCAL_READERS.md) incorpora lectores Core para CSV/Parquet/SQLite/D
 - El punto de entrada son los GitHub Issues, no implementar el MVP de golpe.
 - Desarrollo principalmente desde Windows 11; sin infraestructura de pago. Preparación: `./scripts/dev.ps1 prepare`; tests: `./scripts/dev.ps1 test`; ventana: `./scripts/dev.ps1 run`.
 - [CI y corpus de regresión](docs/CI.md): `./scripts/ci.ps1` prepara herramientas, analiza, ejecuta tests sintéticos y comprueba la publicación local. GitHub usa únicamente runner Windows estándar del repositorio público, sin subir artefactos.
+- [Distribución experimental v0.1.0](docs/EXPERIMENTAL_CANDIDATE.md): ZIP autocontenido Windows x64 verificado en VM sin runtime adicional. [Descargas y notas](https://github.com/v1kz25/data-diff-explorer/releases/tag/v0.1.0). Diff de filas exclusivamente DuckDB plano; los demás formatos permiten revisar esquema y clave.
 
 ## Riesgos
 
@@ -54,4 +55,4 @@ Escalabilidad, colisiones en keys, semántica NULL/NaN/timestamp, tipos anidados
 
 ## Licencia
 
-**Pendiente de decisión.** Este repositorio se publica sin archivo LICENSE por ahora. Ser público en GitHub no otorga automáticamente permiso para copiar, modificar o redistribuir su contenido.
+El código del proyecto se distribuye bajo [MIT](LICENSE), con Copyright (c) 2026 Pablo Viqueira, por decisión expresa del propietario el 06/12/2026. Las dependencias conservan sus propias licencias y avisos; ver [dependencias](docs/DEPENDENCIES.md). La licencia del código no sustituye la revisión del paquete binario ni aprueba una release.
