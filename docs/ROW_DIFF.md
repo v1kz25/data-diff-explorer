@@ -2,7 +2,9 @@
 
 Solo Core, tests y benchmark; no implementa revisión visual, exportador ni nuevos lectores. Consume dos `DatasetSchema` del #3 y un `KeyMapping` explícito. El lector integrado actualmente es DuckDB; SQLite/CSV/Parquet se probaron en el spike, pero sus adaptadores de aplicación corresponden al #6.
 
-## Contrato inicial
+Actualización #12: el [contrato actual de valores especiales](SPECIAL_VALUES.md) añade BLOB acotado y representación UTC explícita, limita DECIMAL a 28 dígitos y rechaza fechas fuera de 0001–9999. El resto de este documento conserva contrato/mediciones históricos de #4.
+
+## Contrato inicial (histórico #4)
 
 `await RowDiffSession.CreateAsync(left, right, mapping, token, progress)` vuelve a comprobar esquema, tabla física y calidad de claves dentro de una transacción. No confía en un descriptor antiguo o fabricado. Rechaza claves NULL/vacías, duplicadas, flotantes o de tipos distintos; no empareja arbitrariamente ni convierte tipos. La clave es una columna por lado; sus nombres pueden diferir. El resto de nombres/tipos debe coincidir exactamente, independientemente de orden y declaración de nulabilidad.
 

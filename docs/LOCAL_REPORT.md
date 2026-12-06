@@ -19,7 +19,7 @@ Es un formato inicial versionado, no un contrato de proyecto/importación univer
 
 ## Límites, salida y fallos
 
-Máximo 100.000 diferencias **completas** y 256 MiB de salida; se rechaza superar cualquiera de ellos, sin publicar un reporte truncado. Siguen vigentes los límites Core de 32 columnas por lado y 4096 caracteres por celda. La API lee páginas de 50 y hace flush por fila para no acumular el informe entero en C#. El stream de salida comprueba el límite real de bytes antes de escribir cada bloque. No se afirma un techo universal de memoria o tiempo para cualquier contenido dentro del contrato.
+Máximo 100.000 diferencias **completas** y 256 MiB de salida; se rechaza superar cualquiera de ellos, sin publicar un reporte truncado. Siguen vigentes los límites Core de 32 columnas por lado y 4096 caracteres de texto y 4096 bytes BLOB por celda (#12). La API lee páginas de 50 y hace flush por fila para no acumular el informe entero en C#. El stream de salida comprueba el límite real de bytes antes de escribir cada bloque. No se afirma un techo universal de memoria o tiempo para cualquier contenido dentro del contrato.
 
 Ruta absoluta local, extensión `.json`, directorio existente. Se rechazan UNC/red, streams alternativos y ancestros enlazados/reparse/offline. No se crean carpetas automáticamente. Entradas y espacio de trabajo quedan excluidos como destino, incluso si una base original lleva extensión `.json`. Un destino existente nunca se sobrescribe; hardlinks/enlaces existentes tampoco se abren para escritura.
 
@@ -40,3 +40,5 @@ Hashes de entradas antes/después: a=`6694AF9AF00F2EA9421B9E30735DE2D551CEA31C33
 Reproducir: `scripts/dev.ps1 test` y `scripts/dev.ps1 run`; elegir entradas sintéticas, tabla/clave, validar y comparar. En Diferencias escribir una ruta nueva local existente en su carpeta, terminada en `.json`. Abrir el JSON como datos (no ejecutarlo), comprobar conteos y repetir para verificar no sobrescritura. Comando directo si PowerShell bloquea scripts: ver [desarrollo](DEVELOPMENT.md).
 
 Referencias oficiales: [Utf8JsonWriter](https://learn.microsoft.com/dotnet/api/system.text.json.utf8jsonwriter?view=net-10.0), [CreateNew](https://learn.microsoft.com/dotnet/api/system.io.filemode?view=net-10.0), [File.Move sin sobrescritura](https://learn.microsoft.com/dotnet/api/system.io.file.move?view=net-10.0). Siguiente issue: #10, CI y regresiones read-only con recursos gratuitos.
+
+Actualización #12: [política de valores especiales](SPECIAL_VALUES.md). BLOB se exporta como Base64 en un string, vacío distinto de NULL; maxBinaryLength=4096 figura en limits. DECIMAL se limita a ancho 28 para evitar pérdida en el provider. TIMESTAMPTZ conserva UTC con Z. El golden anterior se actualiza solo en metadatos y hay un golden nuevo para los valores especiales.

@@ -20,6 +20,8 @@ El [informe local #9](docs/LOCAL_REPORT.md) exporta el snapshot validado a JSON,
 
 El [#6](docs/LOCAL_READERS.md) incorpora lectores Core para CSV/Parquet/SQLite/DuckDB, con catálogo, esquema, muestras acotadas y validación de clave. El [#7](docs/DATASET_SELECTION.md) los integra en la selección de la ventana. Su lectura no implica soporte de diff de filas para CSV/Parquet/SQLite; esa integración sigue pendiente.
 
+Desarrollo posterior a v0.1.0: el [#12](docs/SPECIAL_VALUES.md) añade BLOB acotado (4096 bytes) y UTC explícito, limita DECIMAL a 28 dígitos y rechaza valores temporales no representables. Su matriz conserva los límites de los formatos; son cambios para la próxima v0.2.0, no una modificación del ZIP v0.1.0 publicado.
+
 ## MVP previsto
 
 - abrir localmente CSV/Parquet y tablas SQLite/DuckDB
