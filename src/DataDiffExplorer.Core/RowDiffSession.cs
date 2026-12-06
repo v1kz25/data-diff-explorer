@@ -158,7 +158,7 @@ public sealed class RowDiffSession : IAsyncDisposable
         finally { gate.Release(); }
     }
 
-    private static void ValidateContract(DatasetSchema left, DatasetSchema right, KeyMapping mapping)
+    internal static void ValidateContract(DatasetSchema left, DatasetSchema right, KeyMapping mapping)
     {
         if (left.Source.Format != DatasetFormat.DuckDb || right.Source.Format != DatasetFormat.DuckDb)
             throw new NotSupportedException("Este núcleo todavía requiere tablas DuckDB. Los lectores de otros formatos tienen un contrato independiente hasta integrar la revisión de diferencias.");

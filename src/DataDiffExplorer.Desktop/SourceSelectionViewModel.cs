@@ -93,6 +93,15 @@ public sealed class SourceSelectionViewModel(LocalSourceReader reader, string ti
         finally { SetBusy(false); RefreshAll(); }
     }
 
+    internal void RestoreProfile(DatasetSchema schema,string key)
+    {
+        if(IsBusy || schema.Source.Format!=DatasetFormat.DuckDb) throw new ArgumentException("Solo se restaura un perfil DuckDB revalidado.");
+        format=Formats.Single(f=>f.Format==DatasetFormat.DuckDb); pathText=schema.Source.Path;
+        loadedSource=schema.Source; Tables=[schema.Source.Table]; SelectedTable=schema.Source.Table;
+        ApplySchema(new(schema,SchemaConfidence.Native,Array.Empty<string>()));
+        selectedKey=schema.Columns.Single(c=>c.Name==key); Status="Fuente y clave reabiertas explícitamente desde el perfil.";
+        ChangedSelection(); Refresh(nameof(PathText),nameof(Format)); RefreshAll();
+    }
     private void ApplySchema(SourceSchema schema)
     {
         CurrentSchema = schema; selectedKey = null; csvConfirmed = schema.Confidence != SchemaConfidence.UnconfirmedCsvText;

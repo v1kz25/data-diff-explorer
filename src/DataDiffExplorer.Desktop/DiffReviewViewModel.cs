@@ -55,6 +55,7 @@ public sealed class DiffReviewViewModel : ObservableModel, IAsyncDisposable
     public string Counts { get; private set; } = "Desconocidas: sin evaluar. No hay conteos fiables todavía.";
     public string PageLabel { get; private set; } = "Sin página";
     public DiffSummary? Summary => session?.Summary;
+    public string ExecutionContext { get; private set; } = "";
     public string ExportPath { get => exportPath; set { exportPath = value ?? ""; Refresh(nameof(ExportPath), nameof(CanExport)); } }
     public bool CanExport => !closed && !IsBusy && session != null && !string.IsNullOrWhiteSpace(ExportPath);
     public Task ExportAsync()
@@ -88,13 +89,13 @@ public sealed class DiffReviewViewModel : ObservableModel, IAsyncDisposable
         finally { Interlocked.Exchange(ref reporting, 0); IsBusy = false; cancellation?.Dispose(); cancellation = null; RefreshAll(); }
     }
 
-    public Task StartAsync(DatasetSchema left, DatasetSchema right, KeyMapping keys)
+    public Task StartAsync(DatasetSchema left, DatasetSchema right, KeyMapping keys, string executionContext="")
     {
         if (closed || IsBusy) return Task.CompletedTask;
         Invalidate(); IsBusy = true; cancellation = new(); RefreshAll();
-        return active = CreateAsync(left, right, keys, revision, cancellation.Token);
+        return active = CreateAsync(left, right, keys, revision, cancellation.Token, executionContext);
     }
-    private async Task CreateAsync(DatasetSchema left, DatasetSchema right, KeyMapping keys, long version, CancellationToken token)
+    private async Task CreateAsync(DatasetSchema left, DatasetSchema right, KeyMapping keys, long version, CancellationToken token, string executionContext)
     {
         RowDiffSession? candidate = null;
         var reportStages = 1;
@@ -113,7 +114,7 @@ public sealed class DiffReviewViewModel : ObservableModel, IAsyncDisposable
             token.ThrowIfCancellationRequested();
             if (version != revision) return;
             Interlocked.Exchange(ref reportStages, 0);
-            session = candidate; candidate = null;
+            session = candidate; candidate = null; ExecutionContext=executionContext;
             Counts = $"Añadidas: {session.Summary.Added} · Eliminadas: {session.Summary.Removed} · Modificadas: {session.Summary.Modified} · Desconocidas: 0 (contrato admitido)";
             ApplyPage(page);
             Status = "Resultado local estable. Texto/BLOB binarios; NaN=NaN; ±0 equivalentes; timestamps con zona por instante UTC. Sin conversiones ni tolerancias.";
@@ -157,7 +158,7 @@ public sealed class DiffReviewViewModel : ObservableModel, IAsyncDisposable
     public void Cancel() { cancellation?.Cancel(); Notify(nameof(CanCancel)); }
     public void Invalidate()
     {
-        revision++; Cancel(); Rows = Array.Empty<DifferenceRow>(); SelectedRow = null; next = null;
+        revision++; Cancel(); ExecutionContext=""; Rows = Array.Empty<DifferenceRow>(); SelectedRow = null; next = null;
         Counts = "Desconocidas: sin evaluar. La selección cambió; vuelve a comparar."; PageLabel = "Sin página";
         Status = "Diff inicial: solo tablas DuckDB planas compatibles. Se revalidan entradas al comparar.";
         if (session is { } old)
@@ -171,5 +172,5 @@ public sealed class DiffReviewViewModel : ObservableModel, IAsyncDisposable
     {
         closed = true; Invalidate(); await active; await cleanup;
     }
-    private void RefreshAll() => Refresh(nameof(IsBusy), nameof(CanCancel), nameof(CanNext), nameof(CanPrevious), nameof(Rows), nameof(Status), nameof(Counts), nameof(PageLabel), nameof(Summary), nameof(CanExport));
+    private void RefreshAll() => Refresh(nameof(IsBusy), nameof(CanCancel), nameof(CanNext), nameof(CanPrevious), nameof(Rows), nameof(Status), nameof(Counts), nameof(PageLabel), nameof(Summary), nameof(CanExport), nameof(ExecutionContext));
 }

@@ -22,6 +22,8 @@ El [#6](docs/LOCAL_READERS.md) incorpora lectores Core para CSV/Parquet/SQLite/D
 
 Desarrollo posterior a v0.1.0: el [#12](docs/SPECIAL_VALUES.md) añade BLOB acotado (4096 bytes) y UTC explícito, limita DECIMAL a 28 dígitos y rechaza valores temporales no representables. Su matriz conserva los límites de los formatos; son cambios para la próxima v0.2.0, no una modificación del ZIP v0.1.0 publicado.
 
+El [#13](docs/PROFILES.md) añade en desarrollo perfiles JSON locales de comparación DuckDB: rutas relativas/absolutas, esquema/claves y SHA256, sin filas. Cargar no abre datasets; reejecutar exige validación nueva y elección explícita ante contenido cambiado. Forma parte de la próxima v0.2.0.
+
 ## MVP previsto
 
 - abrir localmente CSV/Parquet y tablas SQLite/DuckDB

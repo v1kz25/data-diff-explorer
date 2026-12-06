@@ -4,7 +4,10 @@
   <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto,170" RowSpacing="10" Margin="16">
     <TextBlock Text="Revisa las diferencias." FontSize="26" FontWeight="SemiBold" />
     <TextBlock Grid.Row="1" Text="{Binding Counts}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
-    <TextBlock Grid.Row="2" Text="{Binding Status}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+    <StackPanel Grid.Row="2" Spacing="4">
+      <TextBlock Text="{Binding ExecutionContext}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+      <TextBlock Text="{Binding Status}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+    </StackPanel>
     <StackPanel Grid.Row="3" Spacing="6">
       <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="6" AutomationProperties.Name="Operación en curso, sin porcentaje estimado" />
       <Grid ColumnDefinitions="100,160,*,*" ColumnSpacing="10" Margin="12,0">
