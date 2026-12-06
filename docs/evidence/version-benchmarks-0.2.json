@@ -1,0 +1,710 @@
+[
+  {
+    "version": "v0.1.0",
+    "repeat": 1,
+    "sourceCommit": "93b2cca09d26ae3566c21f1977f60e1d7a64f1f2",
+    "measurement": {
+      "runUtc": "2026-12-06T20:58:47.2795229Z",
+      "rowsPerSide": 10000,
+      "summary": {
+        "Added": 1,
+        "Removed": 1,
+        "Modified": 9999,
+        "Total": 10001
+      },
+      "comparisonMs": 69.5291,
+      "firstTenAndFinalPageMs": 26.2086,
+      "pageSize": 100,
+      "returnedFirstPages": 1000,
+      "returnedFinalPage": 50,
+      "baselineResident": 46448640,
+      "sampledPeakResidentBytes": 54722560,
+      "sampledPeakPrivateBytes": 26603520,
+      "sampledPeakManagedBytes": 2395048,
+      "sampledPeakWorkBytes": 742976,
+      "samplePeriodMs": 20,
+      "lifetimePeakWorkingBytes": 56754176,
+      "managedThresholdBytes": 134217728,
+      "residentThresholdBytes": 805306368,
+      "sourcesUnchanged": true,
+      "inputEvents": [],
+      "workRemoved": true,
+      "before": {
+        "a.duckdb": {
+          "bytes": 536576,
+          "sha256": "CD5296F5DEC0C034C1FFD38B70B92B5D1F9A0C1C9D77C0359B09EA3FC32E587E"
+        },
+        "b.duckdb": {
+          "bytes": 536576,
+          "sha256": "5DEA88A4F01B5F39124308E0456982FBD82942500F6A31E3C2E9B053C2C58430"
+        }
+      },
+      "after": {
+        "a.duckdb": {
+          "bytes": 536576,
+          "sha256": "CD5296F5DEC0C034C1FFD38B70B92B5D1F9A0C1C9D77C0359B09EA3FC32E587E"
+        },
+        "b.duckdb": {
+          "bytes": 536576,
+          "sha256": "5DEA88A4F01B5F39124308E0456982FBD82942500F6A31E3C2E9B053C2C58430"
+        }
+      },
+      "environment": {
+        "os": "Microsoft Windows NT 10.0.26300.0",
+        "framework": ".NET 10.0.15",
+        "architecture": "X64",
+        "logicalProcessors": 12,
+        "availableMemoryBytes": 25676767232
+      }
+    }
+  },
+  {
+    "version": "current",
+    "repeat": 1,
+    "sourceCommit": "27a690b2ab9c3493ee7a906895378d41dc02b640",
+    "measurement": {
+      "runUtc": "2026-12-06T20:58:48.4800665Z",
+      "rowsPerSide": 10000,
+      "summary": {
+        "Added": 1,
+        "Removed": 1,
+        "Modified": 9999,
+        "Total": 10001
+      },
+      "comparisonMs": 100.52,
+      "firstTenAndFinalPageMs": 32.9233,
+      "pageSize": 100,
+      "returnedFirstPages": 1000,
+      "returnedFinalPage": 50,
+      "baselineResident": 46551040,
+      "sampledPeakResidentBytes": 55324672,
+      "sampledPeakPrivateBytes": 25432064,
+      "sampledPeakManagedBytes": 2531848,
+      "sampledPeakWorkBytes": 742976,
+      "samplePeriodMs": 20,
+      "lifetimePeakWorkingBytes": 57311232,
+      "managedThresholdBytes": 134217728,
+      "residentThresholdBytes": 805306368,
+      "sourcesUnchanged": true,
+      "inputEvents": [],
+      "workRemoved": true,
+      "before": {
+        "a.duckdb": {
+          "bytes": 536576,
+          "sha256": "48AB5DFDC3E1C808678DE857411A1294A38A7E8343B019CAA13EAAF1696B11AF"
+        },
+        "b.duckdb": {
+          "bytes": 536576,
+          "sha256": "9D5B56F634B31084CD2011629AF459804087F46CA4E45F9016D7E3A5A2ED9334"
+        }
+      },
+      "after": {
+        "a.duckdb": {
+          "bytes": 536576,
+          "sha256": "48AB5DFDC3E1C808678DE857411A1294A38A7E8343B019CAA13EAAF1696B11AF"
+        },
+        "b.duckdb": {
+          "bytes": 536576,
+          "sha256": "9D5B56F634B31084CD2011629AF459804087F46CA4E45F9016D7E3A5A2ED9334"
+        }
+      },
+      "environment": {
+        "os": "Microsoft Windows NT 10.0.26300.0",
+        "framework": ".NET 10.0.15",
+        "architecture": "X64",
+        "logicalProcessors": 12,
+        "availableMemoryBytes": 25676767232
+      }
+    }
+  },
+  {
+    "version": "current",
+    "repeat": 2,
+    "sourceCommit": "27a690b2ab9c3493ee7a906895378d41dc02b640",
+    "measurement": {
+      "runUtc": "2026-12-06T20:58:48.9656746Z",
+      "rowsPerSide": 10000,
+      "summary": {
+        "Added": 1,
+        "Removed": 1,
+        "Modified": 9999,
+        "Total": 10001
+      },
+      "comparisonMs": 69.359,
+      "firstTenAndFinalPageMs": 29.975,
+      "pageSize": 100,
+      "returnedFirstPages": 1000,
+      "returnedFinalPage": 50,
+      "baselineResident": 46112768,
+      "sampledPeakResidentBytes": 55955456,
+      "sampledPeakPrivateBytes": 26648576,
+      "sampledPeakManagedBytes": 2518240,
+      "sampledPeakWorkBytes": 742976,
+      "samplePeriodMs": 20,
+      "lifetimePeakWorkingBytes": 57245696,
+      "managedThresholdBytes": 134217728,
+      "residentThresholdBytes": 805306368,
+      "sourcesUnchanged": true,
+      "inputEvents": [],
+      "workRemoved": true,
+      "before": {
+        "a.duckdb": {
+          "bytes": 536576,
+          "sha256": "8AE652C1ECDB3D395C0BECDE2C9EB7835DEB3A179E37483939F154BB201622B2"
+        },
+        "b.duckdb": {
+          "bytes": 536576,
+          "sha256": "A846421CCE8566E7F0C397FBC5921591A04B1A93A326E72DC42846822CD4339C"
+        }
+      },
+      "after": {
+        "a.duckdb": {
+          "bytes": 536576,
+          "sha256": "8AE652C1ECDB3D395C0BECDE2C9EB7835DEB3A179E37483939F154BB201622B2"
+        },
+        "b.duckdb": {
+          "bytes": 536576,
+          "sha256": "A846421CCE8566E7F0C397FBC5921591A04B1A93A326E72DC42846822CD4339C"
+        }
+      },
+      "environment": {
+        "os": "Microsoft Windows NT 10.0.26300.0",
+        "framework": ".NET 10.0.15",
+        "architecture": "X64",
+        "logicalProcessors": 12,
+        "availableMemoryBytes": 25676767232
+      }
+    }
+  },
+  {
+    "version": "v0.1.0",
+    "repeat": 2,
+    "sourceCommit": "93b2cca09d26ae3566c21f1977f60e1d7a64f1f2",
+    "measurement": {
+      "runUtc": "2026-12-06T20:58:49.4680967Z",
+      "rowsPerSide": 10000,
+      "summary": {
+        "Added": 1,
+        "Removed": 1,
+        "Modified": 9999,
+        "Total": 10001
+      },
+      "comparisonMs": 80.7858,
+      "firstTenAndFinalPageMs": 25.9805,
+      "pageSize": 100,
+      "returnedFirstPages": 1000,
+      "returnedFinalPage": 50,
+      "baselineResident": 46202880,
+      "sampledPeakResidentBytes": 55730176,
+      "sampledPeakPrivateBytes": 26243072,
+      "sampledPeakManagedBytes": 2395048,
+      "sampledPeakWorkBytes": 742976,
+      "samplePeriodMs": 20,
+      "lifetimePeakWorkingBytes": 56942592,
+      "managedThresholdBytes": 134217728,
+      "residentThresholdBytes": 805306368,
+      "sourcesUnchanged": true,
+      "inputEvents": [],
+      "workRemoved": true,
+      "before": {
+        "a.duckdb": {
+          "bytes": 536576,
+          "sha256": "EE6CC8433F010A90F06D4D8A4A644AA36C3513E756E8890E23E104E47B3846A3"
+        },
+        "b.duckdb": {
+          "bytes": 536576,
+          "sha256": "0D0616197AB8F9F92AA12DC24C85E6D97F89745D28C5327E47062C331948C5E7"
+        }
+      },
+      "after": {
+        "a.duckdb": {
+          "bytes": 536576,
+          "sha256": "EE6CC8433F010A90F06D4D8A4A644AA36C3513E756E8890E23E104E47B3846A3"
+        },
+        "b.duckdb": {
+          "bytes": 536576,
+          "sha256": "0D0616197AB8F9F92AA12DC24C85E6D97F89745D28C5327E47062C331948C5E7"
+        }
+      },
+      "environment": {
+        "os": "Microsoft Windows NT 10.0.26300.0",
+        "framework": ".NET 10.0.15",
+        "architecture": "X64",
+        "logicalProcessors": 12,
+        "availableMemoryBytes": 25676767232
+      }
+    }
+  },
+  {
+    "version": "v0.1.0",
+    "repeat": 3,
+    "sourceCommit": "93b2cca09d26ae3566c21f1977f60e1d7a64f1f2",
+    "measurement": {
+      "runUtc": "2026-12-06T20:58:49.9690175Z",
+      "rowsPerSide": 10000,
+      "summary": {
+        "Added": 1,
+        "Removed": 1,
+        "Modified": 9999,
+        "Total": 10001
+      },
+      "comparisonMs": 79.3036,
+      "firstTenAndFinalPageMs": 25.6311,
+      "pageSize": 100,
+      "returnedFirstPages": 1000,
+      "returnedFinalPage": 50,
+      "baselineResident": 45932544,
+      "sampledPeakResidentBytes": 55009280,
+      "sampledPeakPrivateBytes": 22646784,
+      "sampledPeakManagedBytes": 2394552,
+      "sampledPeakWorkBytes": 742976,
+      "samplePeriodMs": 20,
+      "lifetimePeakWorkingBytes": 56958976,
+      "managedThresholdBytes": 134217728,
+      "residentThresholdBytes": 805306368,
+      "sourcesUnchanged": true,
+      "inputEvents": [],
+      "workRemoved": true,
+      "before": {
+        "a.duckdb": {
+          "bytes": 536576,
+          "sha256": "27A56A064C8F1463E50A98FC97BF55FF226048E351EA45999D5CBC1DF355D1C2"
+        },
+        "b.duckdb": {
+          "bytes": 536576,
+          "sha256": "1F6B34CEA2E15301C813BBD0515059AA199AF04DE26BEE3FA3DE38D52FC1CB59"
+        }
+      },
+      "after": {
+        "a.duckdb": {
+          "bytes": 536576,
+          "sha256": "27A56A064C8F1463E50A98FC97BF55FF226048E351EA45999D5CBC1DF355D1C2"
+        },
+        "b.duckdb": {
+          "bytes": 536576,
+          "sha256": "1F6B34CEA2E15301C813BBD0515059AA199AF04DE26BEE3FA3DE38D52FC1CB59"
+        }
+      },
+      "environment": {
+        "os": "Microsoft Windows NT 10.0.26300.0",
+        "framework": ".NET 10.0.15",
+        "architecture": "X64",
+        "logicalProcessors": 12,
+        "availableMemoryBytes": 25676767232
+      }
+    }
+  },
+  {
+    "version": "current",
+    "repeat": 3,
+    "sourceCommit": "27a690b2ab9c3493ee7a906895378d41dc02b640",
+    "measurement": {
+      "runUtc": "2026-12-06T20:58:50.4951619Z",
+      "rowsPerSide": 10000,
+      "summary": {
+        "Added": 1,
+        "Removed": 1,
+        "Modified": 9999,
+        "Total": 10001
+      },
+      "comparisonMs": 68.8462,
+      "firstTenAndFinalPageMs": 32.273,
+      "pageSize": 100,
+      "returnedFirstPages": 1000,
+      "returnedFinalPage": 50,
+      "baselineResident": 45965312,
+      "sampledPeakResidentBytes": 54976512,
+      "sampledPeakPrivateBytes": 26021888,
+      "sampledPeakManagedBytes": 2517880,
+      "sampledPeakWorkBytes": 742976,
+      "samplePeriodMs": 20,
+      "lifetimePeakWorkingBytes": 57135104,
+      "managedThresholdBytes": 134217728,
+      "residentThresholdBytes": 805306368,
+      "sourcesUnchanged": true,
+      "inputEvents": [],
+      "workRemoved": true,
+      "before": {
+        "a.duckdb": {
+          "bytes": 536576,
+          "sha256": "EE6CC8433F010A90F06D4D8A4A644AA36C3513E756E8890E23E104E47B3846A3"
+        },
+        "b.duckdb": {
+          "bytes": 536576,
+          "sha256": "DC9E943C21C80DC135581B2C336BFD5FF8968822D7B4E4D454E9B14FEA9E4C13"
+        }
+      },
+      "after": {
+        "a.duckdb": {
+          "bytes": 536576,
+          "sha256": "EE6CC8433F010A90F06D4D8A4A644AA36C3513E756E8890E23E104E47B3846A3"
+        },
+        "b.duckdb": {
+          "bytes": 536576,
+          "sha256": "DC9E943C21C80DC135581B2C336BFD5FF8968822D7B4E4D454E9B14FEA9E4C13"
+        }
+      },
+      "environment": {
+        "os": "Microsoft Windows NT 10.0.26300.0",
+        "framework": ".NET 10.0.15",
+        "architecture": "X64",
+        "logicalProcessors": 12,
+        "availableMemoryBytes": 25676767232
+      }
+    }
+  },
+  {
+    "version": "v0.1.0",
+    "repeat": 1,
+    "sourceCommit": "93b2cca09d26ae3566c21f1977f60e1d7a64f1f2",
+    "measurement": {
+      "runUtc": "2026-12-06T20:58:53.4042758Z",
+      "rowsPerSide": 1000000,
+      "summary": {
+        "Added": 1,
+        "Removed": 1,
+        "Modified": 999999,
+        "Total": 1000001
+      },
+      "comparisonMs": 1579.0127,
+      "firstTenAndFinalPageMs": 88.7441,
+      "pageSize": 100,
+      "returnedFirstPages": 1000,
+      "returnedFinalPage": 50,
+      "baselineResident": 48017408,
+      "sampledPeakResidentBytes": 318033920,
+      "sampledPeakPrivateBytes": 298176512,
+      "sampledPeakManagedBytes": 2833064,
+      "sampledPeakWorkBytes": 12870539,
+      "samplePeriodMs": 20,
+      "lifetimePeakWorkingBytes": 318926848,
+      "managedThresholdBytes": 134217728,
+      "residentThresholdBytes": 805306368,
+      "sourcesUnchanged": true,
+      "inputEvents": [],
+      "workRemoved": true,
+      "before": {
+        "a.duckdb": {
+          "bytes": 6565888,
+          "sha256": "255E76E53E9B5B566D708CBF1D45021CE95CE5ABFAD159A4E5A0D4DBA9018D6B"
+        },
+        "b.duckdb": {
+          "bytes": 6565888,
+          "sha256": "4F873973BDA2238D901944EE1FE9B03563E5C66DEAF90E8350AEF33BBAD34BC0"
+        }
+      },
+      "after": {
+        "a.duckdb": {
+          "bytes": 6565888,
+          "sha256": "255E76E53E9B5B566D708CBF1D45021CE95CE5ABFAD159A4E5A0D4DBA9018D6B"
+        },
+        "b.duckdb": {
+          "bytes": 6565888,
+          "sha256": "4F873973BDA2238D901944EE1FE9B03563E5C66DEAF90E8350AEF33BBAD34BC0"
+        }
+      },
+      "environment": {
+        "os": "Microsoft Windows NT 10.0.26300.0",
+        "framework": ".NET 10.0.15",
+        "architecture": "X64",
+        "logicalProcessors": 12,
+        "availableMemoryBytes": 25676767232
+      }
+    }
+  },
+  {
+    "version": "current",
+    "repeat": 1,
+    "sourceCommit": "27a690b2ab9c3493ee7a906895378d41dc02b640",
+    "measurement": {
+      "runUtc": "2026-12-06T20:58:56.3246481Z",
+      "rowsPerSide": 1000000,
+      "summary": {
+        "Added": 1,
+        "Removed": 1,
+        "Modified": 999999,
+        "Total": 1000001
+      },
+      "comparisonMs": 1611.6011,
+      "firstTenAndFinalPageMs": 93.8805,
+      "pageSize": 100,
+      "returnedFirstPages": 1000,
+      "returnedFinalPage": 50,
+      "baselineResident": 47558656,
+      "sampledPeakResidentBytes": 317509632,
+      "sampledPeakPrivateBytes": 296898560,
+      "sampledPeakManagedBytes": 2972560,
+      "sampledPeakWorkBytes": 13394812,
+      "samplePeriodMs": 20,
+      "lifetimePeakWorkingBytes": 318382080,
+      "managedThresholdBytes": 134217728,
+      "residentThresholdBytes": 805306368,
+      "sourcesUnchanged": true,
+      "inputEvents": [],
+      "workRemoved": true,
+      "before": {
+        "a.duckdb": {
+          "bytes": 6565888,
+          "sha256": "514708B7905C2EB225938D72382B589FD8185389258B237B222CD04B48774230"
+        },
+        "b.duckdb": {
+          "bytes": 6565888,
+          "sha256": "BAA27219BAE3AF757ED354DE1948262EE7828A3B6B98B534E5DBE418D1698074"
+        }
+      },
+      "after": {
+        "a.duckdb": {
+          "bytes": 6565888,
+          "sha256": "514708B7905C2EB225938D72382B589FD8185389258B237B222CD04B48774230"
+        },
+        "b.duckdb": {
+          "bytes": 6565888,
+          "sha256": "BAA27219BAE3AF757ED354DE1948262EE7828A3B6B98B534E5DBE418D1698074"
+        }
+      },
+      "environment": {
+        "os": "Microsoft Windows NT 10.0.26300.0",
+        "framework": ".NET 10.0.15",
+        "architecture": "X64",
+        "logicalProcessors": 12,
+        "availableMemoryBytes": 25676767232
+      }
+    }
+  },
+  {
+    "version": "current",
+    "repeat": 2,
+    "sourceCommit": "27a690b2ab9c3493ee7a906895378d41dc02b640",
+    "measurement": {
+      "runUtc": "2026-12-06T20:58:59.1798237Z",
+      "rowsPerSide": 1000000,
+      "summary": {
+        "Added": 1,
+        "Removed": 1,
+        "Modified": 999999,
+        "Total": 1000001
+      },
+      "comparisonMs": 1567.1975,
+      "firstTenAndFinalPageMs": 91.298,
+      "pageSize": 100,
+      "returnedFirstPages": 1000,
+      "returnedFinalPage": 50,
+      "baselineResident": 47177728,
+      "sampledPeakResidentBytes": 313917440,
+      "sampledPeakPrivateBytes": 292876288,
+      "sampledPeakManagedBytes": 2959200,
+      "sampledPeakWorkBytes": 12870539,
+      "samplePeriodMs": 20,
+      "lifetimePeakWorkingBytes": 314142720,
+      "managedThresholdBytes": 134217728,
+      "residentThresholdBytes": 805306368,
+      "sourcesUnchanged": true,
+      "inputEvents": [],
+      "workRemoved": true,
+      "before": {
+        "a.duckdb": {
+          "bytes": 6565888,
+          "sha256": "CC9F76E5052E519E01CD90A95A409210452E768656CDE90A13D0147EF1205E14"
+        },
+        "b.duckdb": {
+          "bytes": 6565888,
+          "sha256": "B72F12929B6AED7211008CB03EEEE3A65C96F25078FE839E9E19BE90279C55F3"
+        }
+      },
+      "after": {
+        "a.duckdb": {
+          "bytes": 6565888,
+          "sha256": "CC9F76E5052E519E01CD90A95A409210452E768656CDE90A13D0147EF1205E14"
+        },
+        "b.duckdb": {
+          "bytes": 6565888,
+          "sha256": "B72F12929B6AED7211008CB03EEEE3A65C96F25078FE839E9E19BE90279C55F3"
+        }
+      },
+      "environment": {
+        "os": "Microsoft Windows NT 10.0.26300.0",
+        "framework": ".NET 10.0.15",
+        "architecture": "X64",
+        "logicalProcessors": 12,
+        "availableMemoryBytes": 25676767232
+      }
+    }
+  },
+  {
+    "version": "v0.1.0",
+    "repeat": 2,
+    "sourceCommit": "93b2cca09d26ae3566c21f1977f60e1d7a64f1f2",
+    "measurement": {
+      "runUtc": "2026-12-06T20:59:02.0268794Z",
+      "rowsPerSide": 1000000,
+      "summary": {
+        "Added": 1,
+        "Removed": 1,
+        "Modified": 999999,
+        "Total": 1000001
+      },
+      "comparisonMs": 1551.4145,
+      "firstTenAndFinalPageMs": 87.9724,
+      "pageSize": 100,
+      "returnedFirstPages": 1000,
+      "returnedFinalPage": 50,
+      "baselineResident": 47017984,
+      "sampledPeakResidentBytes": 312213504,
+      "sampledPeakPrivateBytes": 292274176,
+      "sampledPeakManagedBytes": 2842328,
+      "sampledPeakWorkBytes": 13132678,
+      "samplePeriodMs": 20,
+      "lifetimePeakWorkingBytes": 314187776,
+      "managedThresholdBytes": 134217728,
+      "residentThresholdBytes": 805306368,
+      "sourcesUnchanged": true,
+      "inputEvents": [],
+      "workRemoved": true,
+      "before": {
+        "a.duckdb": {
+          "bytes": 6565888,
+          "sha256": "F5C67CB447BEACD534A465C106C009BAF552C793D695047A79683C828A48ABF4"
+        },
+        "b.duckdb": {
+          "bytes": 6565888,
+          "sha256": "FE8AB26638F0A3AF0D215320762B186BC3F787CCBDCE60FCFB6DD70F69B17C62"
+        }
+      },
+      "after": {
+        "a.duckdb": {
+          "bytes": 6565888,
+          "sha256": "F5C67CB447BEACD534A465C106C009BAF552C793D695047A79683C828A48ABF4"
+        },
+        "b.duckdb": {
+          "bytes": 6565888,
+          "sha256": "FE8AB26638F0A3AF0D215320762B186BC3F787CCBDCE60FCFB6DD70F69B17C62"
+        }
+      },
+      "environment": {
+        "os": "Microsoft Windows NT 10.0.26300.0",
+        "framework": ".NET 10.0.15",
+        "architecture": "X64",
+        "logicalProcessors": 12,
+        "availableMemoryBytes": 25676767232
+      }
+    }
+  },
+  {
+    "version": "v0.1.0",
+    "repeat": 3,
+    "sourceCommit": "93b2cca09d26ae3566c21f1977f60e1d7a64f1f2",
+    "measurement": {
+      "runUtc": "2026-12-06T20:59:04.9187599Z",
+      "rowsPerSide": 1000000,
+      "summary": {
+        "Added": 1,
+        "Removed": 1,
+        "Modified": 999999,
+        "Total": 1000001
+      },
+      "comparisonMs": 1565.2878,
+      "firstTenAndFinalPageMs": 96.246,
+      "pageSize": 100,
+      "returnedFirstPages": 1000,
+      "returnedFinalPage": 50,
+      "baselineResident": 47501312,
+      "sampledPeakResidentBytes": 310407168,
+      "sampledPeakPrivateBytes": 288579584,
+      "sampledPeakManagedBytes": 2832712,
+      "sampledPeakWorkBytes": 13132747,
+      "samplePeriodMs": 20,
+      "lifetimePeakWorkingBytes": 312729600,
+      "managedThresholdBytes": 134217728,
+      "residentThresholdBytes": 805306368,
+      "sourcesUnchanged": true,
+      "inputEvents": [],
+      "workRemoved": true,
+      "before": {
+        "a.duckdb": {
+          "bytes": 6565888,
+          "sha256": "6DCD5FC3AA1947DC6BD2A6845E573ED6B858581763B3B372A22C36F69DBAD164"
+        },
+        "b.duckdb": {
+          "bytes": 6565888,
+          "sha256": "6DA374D7358689FCA91579A33CCEEE725BA9B2085977EF258F814930AD0A35AD"
+        }
+      },
+      "after": {
+        "a.duckdb": {
+          "bytes": 6565888,
+          "sha256": "6DCD5FC3AA1947DC6BD2A6845E573ED6B858581763B3B372A22C36F69DBAD164"
+        },
+        "b.duckdb": {
+          "bytes": 6565888,
+          "sha256": "6DA374D7358689FCA91579A33CCEEE725BA9B2085977EF258F814930AD0A35AD"
+        }
+      },
+      "environment": {
+        "os": "Microsoft Windows NT 10.0.26300.0",
+        "framework": ".NET 10.0.15",
+        "architecture": "X64",
+        "logicalProcessors": 12,
+        "availableMemoryBytes": 25676767232
+      }
+    }
+  },
+  {
+    "version": "current",
+    "repeat": 3,
+    "sourceCommit": "27a690b2ab9c3493ee7a906895378d41dc02b640",
+    "measurement": {
+      "runUtc": "2026-12-06T20:59:07.9187143Z",
+      "rowsPerSide": 1000000,
+      "summary": {
+        "Added": 1,
+        "Removed": 1,
+        "Modified": 999999,
+        "Total": 1000001
+      },
+      "comparisonMs": 1658.1277,
+      "firstTenAndFinalPageMs": 86.3911,
+      "pageSize": 100,
+      "returnedFirstPages": 1000,
+      "returnedFinalPage": 50,
+      "baselineResident": 47652864,
+      "sampledPeakResidentBytes": 315125760,
+      "sampledPeakPrivateBytes": 293937152,
+      "sampledPeakManagedBytes": 2981488,
+      "sampledPeakWorkBytes": 13132673,
+      "samplePeriodMs": 20,
+      "lifetimePeakWorkingBytes": 316395520,
+      "managedThresholdBytes": 134217728,
+      "residentThresholdBytes": 805306368,
+      "sourcesUnchanged": true,
+      "inputEvents": [],
+      "workRemoved": true,
+      "before": {
+        "a.duckdb": {
+          "bytes": 6565888,
+          "sha256": "AB864107305854E07B3FAE759906B85C2F681ED6947CBCE2F55E75DB0DF38425"
+        },
+        "b.duckdb": {
+          "bytes": 6565888,
+          "sha256": "392E7E6DB22CE7E22828AC224ECFFC2C6A8F6582E7F8E3E923D29952A105C092"
+        }
+      },
+      "after": {
+        "a.duckdb": {
+          "bytes": 6565888,
+          "sha256": "AB864107305854E07B3FAE759906B85C2F681ED6947CBCE2F55E75DB0DF38425"
+        },
+        "b.duckdb": {
+          "bytes": 6565888,
+          "sha256": "392E7E6DB22CE7E22828AC224ECFFC2C6A8F6582E7F8E3E923D29952A105C092"
+        }
+      },
+      "environment": {
+        "os": "Microsoft Windows NT 10.0.26300.0",
+        "framework": ".NET 10.0.15",
+        "architecture": "X64",
+        "logicalProcessors": 12,
+        "availableMemoryBytes": 25676767232
+      }
+    }
+  }
+]

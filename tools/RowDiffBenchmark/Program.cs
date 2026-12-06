@@ -5,6 +5,7 @@ using System.Text.Json;
 using DataDiffExplorer.Core;
 using DuckDB.NET.Data;
 
+if(args.Length>0 && args[0]=="readers") { await ReaderBenchmark.RunAsync(args.Skip(1).ToArray()); return; }
 var rows = args.Length == 0 ? 1_000_000 : int.Parse(args[0], System.Globalization.CultureInfo.InvariantCulture);
 if (args.Length > 1 || rows is < 10000 or > 2000000) throw new ArgumentException("Use 10000..2000000 synthetic rows per side.");
 var run = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../..", "artifacts", DateTime.UtcNow.ToString("yyyyMMddTHHmmssfff")));
