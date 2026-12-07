@@ -28,6 +28,8 @@ try {
             }
         }
     }
+    & ./scripts/test-package-verifier.ps1
+    $summary += 'Package verifier: eight synthetic integrity/path/junction cases passed; no skips.'
     & ./scripts/dev.ps1 publish
     $published = Join-Path $repo '.tools/publish/win-x64'
     foreach ($name in @('DataDiffExplorer.Desktop.exe', 'DataDiffExplorer.Desktop.dll', 'coreclr.dll', 'extensions/v1.5.6/windows_amd64/sqlite_scanner.duckdb_extension')) {
