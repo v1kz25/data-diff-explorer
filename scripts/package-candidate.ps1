@@ -88,13 +88,17 @@ Preparation downloads are separate; execution uses bundled DuckDB/SQLite assets 
 
 CSV/Parquet/SQLite/DuckDB schema and explicit-key inspection. Row diff: compatible flat DuckDB only.
 JSON export: complete validated snapshot, at most 100000 differences / 256 MiB; never overwrite.
+v0.2.0: bounded BLOB/Base64 and explicit UTC, local versioned DuckDB profiles with SHA256 evidence.
+Category/changed-column filters and literal VARCHAR search (256 UTF-16 units); stable paging.
+Export always includes the full snapshot, independently of review filters. Profiles contain metadata, not rows.
+DECIMAL width <=28; temporal values 0001..9999; nested row diff and other formats remain unsupported.
 Use only synthetic files for this candidate review. Keep inputs static and separate from output.
 
 Project code: MIT; Copyright (c) 2026 Pablo Viqueira. See LICENSE. Third-party terms remain separate.
 Third-party supplied notices and pinned supplemental licenses are in third-party/.
 The pinned dependency/native notice review is in third-party/review.json; it is not legal advice or a link-level SBOM.
-Each new candidate requires its own verification and explicit publication approval. No tag or release exists.
-See docs/EXPERIMENTAL_CANDIDATE.md in the source repository for the current review checklist.
+Each new candidate requires its own verification; publication authorization does not replace these checks.
+See docs/SECOND_PRERELEASE.md in the source repository for the v0.2.0 review checklist and limitations.
 '@ | Set-Content (Join-Path $payload 'CANDIDATE-README.txt') -Encoding utf8
     $manifest = @(Get-ChildItem $payload -File -Recurse | Sort-Object FullName | ForEach-Object { [pscustomobject]@{ path = [IO.Path]::GetRelativePath($payload, $_.FullName).Replace('\','/'); bytes = $_.Length; sha256 = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash } })
     $manifest | ConvertTo-Json -Depth 4 | Set-Content (Join-Path $payload 'SHA256-MANIFEST.json') -Encoding utf8
