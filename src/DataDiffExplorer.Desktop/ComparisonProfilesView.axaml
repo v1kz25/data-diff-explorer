@@ -18,8 +18,10 @@
         <Button Content="Reejecutar perfil" Click="Run" IsEnabled="{Binding CanRun}" />
         <Button Content="Cancelar" Click="Cancel" IsEnabled="{Binding CanCancel}" />
       </StackPanel>
-      <CheckBox Content="Aceptar fuentes con hash/tamaño distintos; se revalidarán esquema y claves"
-                IsChecked="{Binding AcceptChangedFiles, Mode=TwoWay}" IsEnabled="{Binding CanEdit}" />
+      <CheckBox AutomationProperties.Name="Aceptar fuentes con hash/tamaño distintos; se revalidarán esquema y claves"
+                IsChecked="{Binding AcceptChangedFiles, Mode=TwoWay}" IsEnabled="{Binding CanEdit}">
+        <TextBlock Text="Aceptar fuentes con hash/tamaño distintos; se revalidarán esquema y claves" TextWrapping="Wrap" />
+      </CheckBox>
       <TextBlock Text="{Binding Status}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
       <Border Background="White" CornerRadius="10" Padding="16">
         <TextBlock Text="{Binding Preview}" TextWrapping="Wrap" AutomationProperties.Name="Fuentes y claves del perfil cargado" />

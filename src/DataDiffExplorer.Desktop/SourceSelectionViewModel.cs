@@ -8,6 +8,7 @@ public sealed class CsvColumnChoice(string name, string type) : ObservableModel
 {
     public static IReadOnlyList<string> Types { get; } = ["VARCHAR", "BIGINT", "DOUBLE", "DECIMAL(18,2)", "BOOLEAN", "DATE", "TIMESTAMP", "TIMESTAMPTZ"];
     public string Name { get; } = name;
+    public string AccessibleTypeName=>"Tipo CSV de "+DifferenceRow.Format(Name);
     private string selectedType = type;
     public string SelectedType
     {

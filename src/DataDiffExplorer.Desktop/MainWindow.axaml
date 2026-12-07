@@ -9,6 +9,8 @@
       <TextBlock Text="DATA DIFF EXPLORER" Foreground="#2459C4" FontWeight="SemiBold" FontSize="13" />
       <TextBlock Text="Identifica tus datos." FontSize="28" FontWeight="SemiBold" Foreground="#182338" />
       <TextBlock Text="1. Formato y archivo · 2. Tabla y tipos · 3. Clave explícita" Foreground="#53627A" />
+      <TextBlock Text="Abre archivos locales de origen confiable. Solo lectura protege las entradas; no aísla archivos maliciosos."
+                 TextWrapping="Wrap" AutomationProperties.Name="Alcance de seguridad de las entradas locales" />
     </StackPanel>
     <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="16" IsEnabled="{Binding CanOpen}">
       <local:SourceSelectionView DataContext="{Binding Left}" />
