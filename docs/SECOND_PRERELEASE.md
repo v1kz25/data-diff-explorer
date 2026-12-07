@@ -59,3 +59,5 @@ El smoke nuevo es del equipo de desarrollo, no una nueva instalación limpia ni 
  La evidencia de v0.1.0 se conserva separada en [distribución anterior](EXPERIMENTAL_CANDIDATE.md). Dependencias y revisión de avisos siguen fijadas: el empaquetador rechaza cambios del conjunto de paquetes/digests y cinco nativas. La revisión técnica no es opinión legal ni prueba de ausencia de vulnerabilidades.
 
 `./scripts/dev.ps1 test` y `./scripts/package-candidate.ps1` usan assets preparados; `prepare` y `package-candidate.ps1 -PrepareNotices` son la preparación con red. No modificar el ZIP después de registrar su hash. Preparación en feature/15 desde develop; después release/0.2.0 hacia main y PR de sincronización hacia develop. El propietario autorizó publicar las versiones verificadas hasta v1.0.0; no auto-merge ni borrado de ramas.
+
+Estabilización: release/0.2.0 hacia main; se distribuye el ZIP exacto anterior como prerelease [v0.2.0](https://github.com/v1kz25/data-diff-explorer/releases/tag/v0.2.0), acompañado de SHA256SUMS.txt y verification-win-x64.json. La sincronización main → develop usa otra PR. Próximo issue: #16, contratos y compatibilidad v1.0.0.
