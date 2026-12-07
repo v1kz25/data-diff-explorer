@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-07",
+  "version": "0.2.0",
+  "sourceCommit": "db40ffd26c68922e8b6d90906f55cb96b96dda57",
+  "zipBytes": 71170111,
+  "zipSha256": "C68B732D5E0B6AB6888737078D7AC1A60AD0C888F32CC2EA0E0B98B3AF851732",
+  "manifestSha256": "A4998231E403F23757C94499A37DA45402B0C20059501E72849D03335308FDFD",
+  "packageFiles": 343,
+  "uncompressedBytes": 171204377.0,
+  "hostSmokeVerified": true,
+  "cleanMachineVerified": false,
+  "scope": "Windows 11 development host, build 26300; exact extracted ZIP. VM evidence for v0.1.0 remains historical.",
+  "gui": {
+    "emptyStartup": true,
+    "matchingHashNotice": true,
+    "overwriteRejected": true,
+    "reportUnchanged": true,
+    "exportFromFilteredViewRows": 3,
+    "profileLoadAndExplicitRun": true,
+    "utcDetail": true,
+    "modifiedCategoryMatches": 1,
+    "reopenStartsEmpty": true,
+    "exitCodes": [
+      0,
+      0
+    ],
+    "summary": {
+      "removed": 1,
+      "modified": 1,
+      "unknown": 0,
+      "added": 1
+    },
+    "nullAndEmptyDistinct": true,
+    "sqliteCatalogAndSchema": true,
+    "exportUtcZ": true,
+    "sqliteAffinityWarning": true
+  },
+  "modulesFromExtractedPackage": [
+    "coreclr.dll",
+    "duckdb.DLL",
+    "libSkiaSharp.DLL",
+    "libHarfBuzzSharp.DLL",
+    "sqlite_scanner.duckdb_extension"
+  ],
+  "packageChanges": 0,
+  "duckDbInputChanges": 0,
+  "sqliteInputChanges": 0,
+  "extraInputFiles": 0,
+  "ciRun": 47846141875,
+  "tests": 100
+}

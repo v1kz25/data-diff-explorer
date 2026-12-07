@@ -28,6 +28,8 @@ Hay un [PoC aislado del issue #1](DUCKDB_SPIKE.md), una ventana básica del #2, 
 
 - #14: filtros combinables y búsqueda literal acotada sobre el snapshot, resúmenes exactos y navegación bidireccional sin huecos; pruebas de un millón de filas y teclado.
 
+- #15: rendimiento comparado con v0.1.0 en dos tamaños/tres repeticiones, matriz de cuatro lectores, candidato v0.2.0 y smoke del ZIP exacto en Windows 11; sin optimización especulativa.
+
 ## Principio de alcance
 
 No desarrollar simultáneamente los cuatro repositorios; comenzar por openapi-contract-lab y abrir los demás sólo cuando se decida.

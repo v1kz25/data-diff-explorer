@@ -37,6 +37,8 @@ El #13 incorpora [perfiles locales y reejecución](PROFILES.md), inicialmente pa
 
 El #14 incorpora [filtros y navegación](FILTERED_REVIEW.md), sin dependencias nuevas: consultas parametrizadas sobre el snapshot, búsqueda VARCHAR literal hasta 256 unidades UTF-16, resúmenes exactos y página anterior por keyset inverso. Suite de 100 tests, medición aislada de un millón de filas y smoke GUI/teclado con cierre 0 y hashes intactos. Exportar conserva el informe completo.
 
+El #15 prepara [segunda prerelease v0.2.0](SECOND_PRERELEASE.md): benchmarks comparables offline con v0.1.0, cuatro lectores en dos tamaños y candidato exacto con checksum/avisos verificados. CI 100/100 y smoke Windows del paquete extraído con perfiles, filtros, exportación completa/rechazo de sobrescritura, SQLite y reapertura vacía; cierres 0 e inventarios intactos. La VM de v0.1.0 no se atribuye al nuevo ZIP.
+
 Validación #3: código y 13 tests correctos. El 01/12/2026 el usuario completó el smoke manual: apertura de a.duckdb/b.duckdb, selección explícita de main.data/id, claves únicas y completas, esquemas compatibles con columnas reordenadas, e invalidación al reabrir una fuente. Las capturas mostraron el resultado esperado y el usuario confirmó que también funcionó el reinicio de selección. La automatización anterior no había logrado rellenar el selector nativo; ese bloqueo queda resuelto por la prueba manual. No se publican las capturas del escritorio.
 
 Reproducción del smoke con los fixtures sintéticos del spike:

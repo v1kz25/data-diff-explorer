@@ -26,6 +26,8 @@ El [#13](docs/PROFILES.md) añade en desarrollo perfiles JSON locales de compara
 
 El [#14](docs/FILTERED_REVIEW.md) añade filtros por categoría/columna, búsqueda literal VARCHAR y resúmenes filtrados sobre el snapshot completo. Navegación estable en ambas direcciones; exportación JSON completa explícita. Desarrollo para v0.2.0.
 
+El [candidato v0.2.0 #15](docs/SECOND_PRERELEASE.md) conserva el alcance de formatos, añade perfiles/filtros y aporta comparación de rendimiento con v0.1.0, matriz de lectores y smoke del ZIP exacto en Windows 11. Preparado para integración y publicación experimental.
+
 ## MVP previsto
 
 - abrir localmente CSV/Parquet y tablas SQLite/DuckDB
