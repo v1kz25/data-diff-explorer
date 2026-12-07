@@ -128,7 +128,7 @@ internal sealed class SourceReadSession : IDisposable
                 }
             }
             // Only the selected file is exempted; all unrelated filesystem/network access stays disabled.
-            cmd.CommandText = "SET allowed_paths=[" + LocalSourceReader.Lit(path) + "]; SET enable_external_access=false;"; cmd.ExecuteNonQuery();
+            cmd.CommandText = "SET allowed_paths=[" + LocalSourceReader.Lit(path) + "]; SET enable_external_access=false; SET lock_configuration=true;"; cmd.ExecuteNonQuery();
         }
         catch { try { work.Dispose(); } finally { input.Dispose(); } throw; }
     }

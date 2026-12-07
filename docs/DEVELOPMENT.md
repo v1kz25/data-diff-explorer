@@ -41,6 +41,8 @@ El #15 prepara [segunda prerelease v0.2.0](SECOND_PRERELEASE.md): benchmarks com
 
 El #16 fija [contratos públicos y compatibilidad](CONTRACTS.md). Goldens históricos de v0.1/v0.2, perfil relativo v0.2, errores/unknown y validador histórico alineado a claves binarias C. Validación local el 07/12/2026: 105/105 tests, cero omitidos, build sin avisos/errores; sin GUI ni nuevas dependencias. El formato de informe y de perfil se conservan; no se publica todavía v1.0.0.
 
+El #17 aporta [auditoría local y accesibilidad](LOCAL_SAFETY_AUDIT.md): pruebas reales de junctions en Windows normal, READ_ONLY DuckDB/SQLite, bloqueo de configuración, rutas canónicas y CSV como texto inerte. Nuevas regiones/grupos accesibles y revisión con teclado; límites nativos/mantenimiento y smoke mínimo no verificado quedan explícitos. Sin nuevas dependencias ni cambios de configuración global.
+
 Validación #3: código y 13 tests correctos. El 01/12/2026 el usuario completó el smoke manual: apertura de a.duckdb/b.duckdb, selección explícita de main.data/id, claves únicas y completas, esquemas compatibles con columnas reordenadas, e invalidación al reabrir una fuente. Las capturas mostraron el resultado esperado y el usuario confirmó que también funcionó el reinicio de selección. La automatización anterior no había logrado rellenar el selector nativo; ese bloqueo queda resuelto por la prueba manual. No se publican las capturas del escritorio.
 
 Reproducción del smoke con los fixtures sintéticos del spike:

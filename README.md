@@ -30,6 +30,8 @@ El [candidato v0.2.0 #15](docs/SECOND_PRERELEASE.md) conserva el alcance de form
 
 El [contrato público #16](docs/CONTRACTS.md) fija semántica, límites, errores y compatibilidad de informes/perfiles hacia v1.0.0, con goldens conservados de v0.1/v0.2. La versión estable sigue pendiente de auditoría/distribución/candidato.
 
+La [auditoría local #17](docs/LOCAL_SAFETY_AUDIT.md) añade configuración bloqueada, validación de rutas y mejoras accesibles. Abre únicamente archivos de origen confiable: read-only no aísla un archivo nativo malicioso. Consulta riesgos residuales y evidencia antes de compartir perfiles/informes.
+
 ## MVP previsto
 
 - abrir localmente CSV/Parquet y tablas SQLite/DuckDB

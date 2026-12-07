@@ -1,6 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="using:DataDiffExplorer.Desktop" x:Class="DataDiffExplorer.Desktop.SourceSelectionView"
-             x:DataType="local:SourceSelectionViewModel" KeyboardNavigation.TabNavigation="Local">
+             x:DataType="local:SourceSelectionViewModel" KeyboardNavigation.TabNavigation="Local" AutomationProperties.Name="{Binding Title}">
   <Border Background="White" CornerRadius="10" Padding="18">
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
       <StackPanel Spacing="10">
@@ -32,7 +32,7 @@
                 <DataTemplate x:DataType="local:CsvColumnChoice">
                   <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="0,4">
                     <TextBlock Text="{Binding Name}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                    <ComboBox Grid.Column="1" ItemsSource="{x:Static local:CsvColumnChoice.Types}" SelectedItem="{Binding SelectedType, Mode=TwoWay}" HorizontalAlignment="Stretch" AutomationProperties.Name="Tipo de columna CSV" />
+                    <ComboBox Grid.Column="1" ItemsSource="{x:Static local:CsvColumnChoice.Types}" SelectedItem="{Binding SelectedType, Mode=TwoWay}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding AccessibleTypeName}" />
                   </Grid>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>

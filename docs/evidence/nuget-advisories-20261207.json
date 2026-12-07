@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-07",
+  "source": [
+    "https://api.nuget.org/v3/index.json"
+  ],
+  "projects": [
+    "DataDiffExplorer.Core",
+    "DataDiffExplorer.Desktop",
+    "DataDiffExplorer.Tests",
+    "ReaderSetup",
+    "RowDiffBenchmark"
+  ],
+  "vulnerablePackagesReported": 0,
+  "scope": "NuGet advisory feed for fixed package IDs; not a native embedded-component audit or proof of vulnerability freedom",
+  "command": "dotnet list DataDiffExplorer.slnx package --vulnerable --include-transitive --no-restore --format json"
+}

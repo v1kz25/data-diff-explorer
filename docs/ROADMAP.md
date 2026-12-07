@@ -32,6 +32,8 @@ Hay un [PoC aislado del issue #1](DUCKDB_SPIKE.md), una ventana básica del #2, 
 
 - #16: contratos públicos, compatibilidad de informes/perfiles v0.x y deprecación explícita, con goldens históricos y política binaria alineada en el validador antiguo.
 
+- #17: auditoría local read-only/rutas/SQL/CSV/fallos, configuración bloqueada y revisión básica Windows/teclado/UIA; límite explícito de archivos confiables, sin certificar aislamiento nativo ni DPI/lector de pantalla completos.
+
 ## Principio de alcance
 
 No desarrollar simultáneamente los cuatro repositorios; comenzar por openapi-contract-lab y abrir los demás sólo cuando se decida.
