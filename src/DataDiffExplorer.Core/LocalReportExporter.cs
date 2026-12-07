@@ -13,7 +13,7 @@ public static class LocalReportExporter
     {
         token.ThrowIfCancellationRequested();
         if (result.Summary.Total > MaxRows) throw new NotSupportedException($"El informe inicial admite hasta {MaxRows} diferencias completas; no se trunca. Este resultado supera el límite.");
-        var path = ValidateDestination(destination);
+        var path = LocalJsonPath.NewFile(destination);
         if (result.IsProtectedReportPath(path)) throw new ArgumentException("El informe debe estar separado de las entradas y del espacio de trabajo.");
         if (File.Exists(path) || Directory.Exists(path)) throw new IOException("El destino ya existe. Elige un nombre nuevo; nunca se sobrescribe.");
         var temporary = Path.Combine(Path.GetDirectoryName(path)!, ".data-diff-report-" + Guid.NewGuid().ToString("N") + ".tmp");
@@ -26,10 +26,10 @@ public static class LocalReportExporter
                 using var bounded = new LimitedReportStream(file);
                 await using var json = new Utf8JsonWriter(bounded, new() { Indented = true });
                 json.WriteStartObject(); json.WriteString("reportFormat", "data-diff-explorer/1");
-                json.WriteString("valueEncoding", "null or invariant string; native type is declared in columns");
-                json.WriteString("policy", "binary exact; NULL differs from empty; NaN=NaN; TIMESTAMPTZ by instant UTC");
+                json.WriteString("valueEncoding", "null or invariant string; BLOB uses base64; native type is declared in columns");
+                json.WriteString("policy", "typed exact; text/BLOB binary; NULL differs from empty; NaN=NaN; signed zero equal; TIMESTAMPTZ by instant UTC");
                 json.WriteStartObject("limits"); json.WriteNumber("maxRows", MaxRows); json.WriteNumber("maxBytes", MaxBytes);
-                json.WriteNumber("maxColumnsPerSide", RowDiffSession.MaxColumns); json.WriteNumber("maxTextLength", RowDiffSession.MaxTextLength); json.WriteEndObject();
+                json.WriteNumber("maxColumnsPerSide", RowDiffSession.MaxColumns); json.WriteNumber("maxTextLength", RowDiffSession.MaxTextLength); json.WriteNumber("maxBinaryLength", RowDiffSession.MaxBinaryLength); json.WriteEndObject();
                 WriteSource(json, "left", result.LeftEvidence); WriteSource(json, "right", result.RightEvidence);
                 json.WriteBoolean("columnOrderChanged", result.SchemaChanges.OrderChanged);
                 json.WriteStartArray("schemaChanges");
@@ -61,7 +61,7 @@ public static class LocalReportExporter
                 if (written != result.Summary.Total) throw new IOException("El resultado no coincide con sus conteos. No se publica el informe.");
                 json.WriteEndArray(); json.WriteEndObject(); await json.FlushAsync(token).ConfigureAwait(false);
             }
-            token.ThrowIfCancellationRequested(); ValidateDestination(path);
+            token.ThrowIfCancellationRequested(); LocalJsonPath.NewFile(path);
             File.Move(temporary, path, overwrite: false); created = false;
         }
         finally { if (created) File.Delete(temporary); } // Only the exact random file created by this operation.
@@ -91,32 +91,16 @@ public static class LocalReportExporter
     }
     private static string Value(object value, string nativeType) => value switch
     {
+        byte[] bytes => Convert.ToBase64String(bytes),
         string text => text,
         DateOnly date => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
         DateTime date when nativeType == "TIMESTAMP WITH TIME ZONE" => DateTime.SpecifyKind(date, DateTimeKind.Utc).ToString("O", CultureInfo.InvariantCulture),
         DateTime date => date.ToString("O", CultureInfo.InvariantCulture),
-        DateTimeOffset date => date.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture),
+        DateTimeOffset date => date.UtcDateTime.ToString("O", CultureInfo.InvariantCulture),
         bool boolean => boolean ? "true" : "false",
         IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
         _ => throw new NotSupportedException("El informe no admite este tipo nativo sin una representación explícita.")
     };
-    private static string ValidateDestination(string destination)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(destination);
-        if (!Path.IsPathFullyQualified(destination) || destination.StartsWith(@"\\", StringComparison.Ordinal))
-            throw new ArgumentException("Elige una ruta absoluta local para un informe nuevo.");
-        var path = Path.GetFullPath(destination);
-        if (OperatingSystem.IsWindows() && (new DriveInfo(Path.GetPathRoot(path)!).DriveType == DriveType.Network || path.IndexOf(':', 2) >= 0))
-            throw new ArgumentException("El informe no admite red ni streams alternativos.");
-        if (!string.Equals(Path.GetExtension(path), ".json", StringComparison.OrdinalIgnoreCase)) throw new ArgumentException("El informe debe tener extensión .json.");
-        var ancestors = new Stack<DirectoryInfo>();
-        for (var dir = new FileInfo(path).Directory; dir != null; dir = dir.Parent) ancestors.Push(dir);
-        while (ancestors.TryPop(out var dir))
-            if ((dir.Attributes & (FileAttributes.ReparsePoint | FileAttributes.Offline)) != 0)
-                throw new ArgumentException("El destino debe estar fuera de directorios enlazados o remotos/offline.");
-        return path;
-    }
-
     private sealed class LimitedReportStream(Stream inner) : Stream
     {
         public override bool CanRead => false;

@@ -20,6 +20,14 @@ El [informe local #9](docs/LOCAL_REPORT.md) exporta el snapshot validado a JSON,
 
 El [#6](docs/LOCAL_READERS.md) incorpora lectores Core para CSV/Parquet/SQLite/DuckDB, con catálogo, esquema, muestras acotadas y validación de clave. El [#7](docs/DATASET_SELECTION.md) los integra en la selección de la ventana. Su lectura no implica soporte de diff de filas para CSV/Parquet/SQLite; esa integración sigue pendiente.
 
+Desarrollo posterior a v0.1.0: el [#12](docs/SPECIAL_VALUES.md) añade BLOB acotado (4096 bytes) y UTC explícito, limita DECIMAL a 28 dígitos y rechaza valores temporales no representables. Su matriz conserva los límites de los formatos; se incluyen en v0.2.0; el ZIP v0.1.0 publicado conserva sus bytes originales.
+
+El [#13](docs/PROFILES.md) añade perfiles JSON locales de comparación DuckDB: rutas relativas/absolutas, esquema/claves y SHA256, sin filas. Cargar no abre datasets; reejecutar exige validación nueva y elección explícita ante contenido cambiado. Incluido en v0.2.0.
+
+El [#14](docs/FILTERED_REVIEW.md) añade filtros por categoría/columna, búsqueda literal VARCHAR y resúmenes filtrados sobre el snapshot completo. Navegación estable en ambas direcciones; exportación JSON completa explícita. Incluido en v0.2.0.
+
+El [candidato v0.2.0 #15](docs/SECOND_PRERELEASE.md) conserva el alcance de formatos, añade perfiles/filtros y aporta comparación de rendimiento con v0.1.0, matriz de lectores y smoke del ZIP exacto en Windows 11. [Distribución experimental v0.2.0 y descargas](https://github.com/v1kz25/data-diff-explorer/releases/tag/v0.2.0).
+
 ## MVP previsto
 
 - abrir localmente CSV/Parquet y tablas SQLite/DuckDB

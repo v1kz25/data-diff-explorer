@@ -1,0 +1,29 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:DataDiffExplorer.Desktop" x:Class="DataDiffExplorer.Desktop.ComparisonProfilesView"
+             x:DataType="local:ComparisonProfilesViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="24" Spacing="14">
+      <TextBlock Text="Perfiles de comparación DuckDB" FontSize="26" FontWeight="SemiBold" />
+      <TextBlock Text="Guarda fuentes, tablas, claves, esquema y hashes; nunca filas. Conserva el perfil local o revísalo antes de compartir."
+                 TextWrapping="Wrap" />
+      <TextBlock Text="Para guardar, valida antes dos fuentes DuckDB en Fuentes y esquema. La carga del JSON no abre datasets."
+                 TextWrapping="Wrap" />
+      <TextBlock Text="Ruta local de perfil .json (archivo nuevo para guardar; existente para cargar)" />
+      <TextBox Text="{Binding PathText, Mode=TwoWay}" IsEnabled="{Binding CanEdit}" PlaceholderText="C:\comparaciones\perfil.json"
+               AutomationProperties.Name="Ruta local absoluta del perfil JSON" />
+      <CheckBox Content="Guardar rutas relativas cuando sea posible" IsChecked="{Binding RelativePaths, Mode=TwoWay}" IsEnabled="{Binding CanEdit}" />
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <Button Content="Guardar perfil" Click="Save" IsEnabled="{Binding CanSave}" />
+        <Button Content="Cargar configuración" Click="Load" IsEnabled="{Binding CanLoad}" />
+        <Button Content="Reejecutar perfil" Click="Run" IsEnabled="{Binding CanRun}" />
+        <Button Content="Cancelar" Click="Cancel" IsEnabled="{Binding CanCancel}" />
+      </StackPanel>
+      <CheckBox Content="Aceptar fuentes con hash/tamaño distintos; se revalidarán esquema y claves"
+                IsChecked="{Binding AcceptChangedFiles, Mode=TwoWay}" IsEnabled="{Binding CanEdit}" />
+      <TextBlock Text="{Binding Status}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+      <Border Background="White" CornerRadius="10" Padding="16">
+        <TextBlock Text="{Binding Preview}" TextWrapping="Wrap" AutomationProperties.Name="Fuentes y claves del perfil cargado" />
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

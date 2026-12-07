@@ -22,6 +22,14 @@ Hay un [PoC aislado del issue #1](DUCKDB_SPIKE.md), una ventana básica del #2, 
 - #10: CI Windows estándar gratuito, analizadores SDK y corpus sintético de regresión/read-only
 - #11: distribución experimental v0.1.0 con MIT, avisos/revisión técnica de terceros, ZIP exacto y smoke en VM Windows 11 sin runtime adicional, cierre 0 e inventarios intactos. Publicación autorizada; continuación secuencial #12–#19 hasta v1.0.0, con pruebas y PR por issue
 
+- #12: equivalencia de valores especiales verificada, BLOB acotado y representación UTC; rechazos explícitos de precisión/rango/anidados, sin ampliar formatos de diff. Preparación v0.2.0.
+
+- #13: perfiles locales DuckDB con evidencia de contenido y reejecución explícita; carga sin abrir fuentes, privacidad y cambios/versiones rechazados o elegidos de forma visible.
+
+- #14: filtros combinables y búsqueda literal acotada sobre el snapshot, resúmenes exactos y navegación bidireccional sin huecos; pruebas de un millón de filas y teclado.
+
+- #15: rendimiento comparado con v0.1.0 en dos tamaños/tres repeticiones, matriz de cuatro lectores, candidato v0.2.0 y smoke del ZIP exacto en Windows 11; sin optimización especulativa.
+
 ## Principio de alcance
 
 No desarrollar simultáneamente los cuatro repositorios; comenzar por openapi-contract-lab y abrir los demás sólo cuando se decida.

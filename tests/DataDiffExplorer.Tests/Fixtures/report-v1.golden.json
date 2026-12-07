@@ -1,8 +1,8 @@
 {
   "reportFormat": "data-diff-explorer/1",
-  "valueEncoding": "null or invariant string; native type is declared in columns",
-  "policy": "binary exact; NULL differs from empty; NaN=NaN; TIMESTAMPTZ by instant UTC",
-  "limits": { "maxRows": 100000, "maxBytes": 268435456, "maxColumnsPerSide": 32, "maxTextLength": 4096 },
+  "valueEncoding": "null or invariant string; BLOB uses base64; native type is declared in columns",
+  "policy": "typed exact; text/BLOB binary; NULL differs from empty; NaN=NaN; signed zero equal; TIMESTAMPTZ by instant UTC",
+  "limits": { "maxRows": 100000, "maxBytes": 268435456, "maxColumnsPerSide": 32, "maxTextLength": 4096, "maxBinaryLength": 4096 },
   "left": {
     "tableSchema": "main", "tableName": "a", "key": "id",
     "keyEvidence": { "rows": 2, "missingRows": 0, "duplicateGroups": 0 },

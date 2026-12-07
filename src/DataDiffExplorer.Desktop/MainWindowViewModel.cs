@@ -8,8 +8,9 @@ public sealed class MainWindowViewModel : ObservableModel
     public SourceSelectionViewModel Left { get; }
     public SourceSelectionViewModel Right { get; }
     public DiffReviewViewModel Review { get; } = new();
+    public ComparisonProfilesViewModel Profiles { get; }
     public bool IsBusy { get; private set; }
-    public bool CanOpen => !IsBusy && !Left.IsBusy && !Right.IsBusy && !Review.IsBusy;
+    public bool CanOpen => Profiles is not { IsBusy: true } && !IsBusy && !Left.IsBusy && !Right.IsBusy && !Review.IsBusy;
     public bool CanValidate => CanOpen && Left.IdentityReady && Right.IdentityReady;
     public bool CanCompare => CanOpen && IdentityValidated && Left.CurrentSchema?.Schema.Source.Format == DatasetFormat.DuckDb && Right.CurrentSchema?.Schema.Source.Format == DatasetFormat.DuckDb;
     public bool IdentityValidated { get; private set; }
@@ -20,8 +21,15 @@ public sealed class MainWindowViewModel : ObservableModel
     {
         this.reader = reader;
         Left = new(reader, "Fuente izquierda"); Right = new(reader, "Fuente derecha");
+        Profiles=new(Review,()=>CanCompare ? new(Left.CurrentSchema!.Schema,Right.CurrentSchema!.Schema,new(Left.SelectedKey!.Name,Right.SelectedKey!.Name)) : null,
+            ()=>CanOpen,prepared=>
+            {
+                Left.RestoreProfile(prepared.Left,prepared.Keys.LeftColumn); Right.RestoreProfile(prepared.Right,prepared.Keys.RightColumn);
+                IdentityValidated=true; Changes=Array.Empty<string>(); Status="Perfil revalidado: las fuentes actuales figuran en la selección. Se calcula un resultado nuevo."; RefreshAll();
+            });
+        Profiles.PropertyChanged+=(_,e)=> { if(e.PropertyName==nameof(Profiles.IsBusy))Refresh(nameof(CanOpen),nameof(CanValidate),nameof(CanCompare)); };
         Left.PropertyChanged += SideChanged; Right.PropertyChanged += SideChanged;
-        Review.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(Review.IsBusy)) Refresh(nameof(CanOpen), nameof(CanValidate), nameof(CanCompare)); };
+        Review.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(Review.IsBusy)) { Refresh(nameof(CanOpen), nameof(CanValidate), nameof(CanCompare)); Profiles.RefreshAvailability(); } };
     }
     private void SideChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
@@ -32,7 +40,7 @@ public sealed class MainWindowViewModel : ObservableModel
             Status = "Selección modificada. Valida de nuevo antes de comparar filas.";
             Refresh(nameof(IdentityValidated), nameof(Changes), nameof(Status));
         }
-        Refresh(nameof(CanOpen), nameof(CanValidate), nameof(CanCompare));
+        Refresh(nameof(CanOpen), nameof(CanValidate), nameof(CanCompare)); Profiles.RefreshAvailability();
     }
     public async Task ValidateAsync()
     {
@@ -64,11 +72,11 @@ public sealed class MainWindowViewModel : ObservableModel
         new(Left.SelectedKey!.Name, Right.SelectedKey!.Name)) : Task.CompletedTask;
     public async Task<bool> TryCloseAsync()
     {
-        try { await Review.DisposeAsync(); return true; }
+        try { await Profiles.DisposeAsync(); await Review.DisposeAsync(); return true; }
         catch (Exception ex) when (InputError.IsExpected(ex))
         { Status = "No se pudo limpiar el resultado temporal. Cierra de nuevo para reintentar: " + InputError.Message(ex); Notify(nameof(Status)); return false; }
     }
-    private void RefreshAll() => Refresh(nameof(IsBusy), nameof(CanOpen), nameof(CanValidate), nameof(CanCompare), nameof(IdentityValidated), nameof(Status), nameof(Changes));
+    private void RefreshAll() { Refresh(nameof(IsBusy), nameof(CanOpen), nameof(CanValidate), nameof(CanCompare), nameof(IdentityValidated), nameof(Status), nameof(Changes)); Profiles.RefreshAvailability(); }
     private static string Label(SchemaChangeKind kind) => kind switch
     {
         SchemaChangeKind.Added => "Añadida", SchemaChangeKind.Removed => "Eliminada",
