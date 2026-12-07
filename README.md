@@ -28,6 +28,8 @@ El [#14](docs/FILTERED_REVIEW.md) añade filtros por categoría/columna, búsque
 
 El [candidato v0.2.0 #15](docs/SECOND_PRERELEASE.md) conserva el alcance de formatos, añade perfiles/filtros y aporta comparación de rendimiento con v0.1.0, matriz de lectores y smoke del ZIP exacto en Windows 11. [Distribución experimental v0.2.0 y descargas](https://github.com/v1kz25/data-diff-explorer/releases/tag/v0.2.0).
 
+El [contrato público #16](docs/CONTRACTS.md) fija semántica, límites, errores y compatibilidad de informes/perfiles hacia v1.0.0, con goldens conservados de v0.1/v0.2. La versión estable sigue pendiente de auditoría/distribución/candidato.
+
 ## MVP previsto
 
 - abrir localmente CSV/Parquet y tablas SQLite/DuckDB

@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "policy": "typed-exact-v2",
+  "engine": "v1.5.6/069cc9f9b5;provider=1.5.6.1",
+  "left": {
+    "path": "..\\inputs\\a.duckdb",
+    "relative": true,
+    "format": "DuckDb",
+    "table": {
+      "schema": "main",
+      "name": "data"
+    },
+    "key": "id",
+    "columns": [
+      {
+        "name": "id",
+        "type": "BIGINT",
+        "isNullable": true
+      },
+      {
+        "name": "txt",
+        "type": "VARCHAR",
+        "isNullable": true
+      },
+      {
+        "name": "amount",
+        "type": "DOUBLE",
+        "isNullable": true
+      },
+      {
+        "name": "day",
+        "type": "DATE",
+        "isNullable": true
+      },
+      {
+        "name": "stamp",
+        "type": "TIMESTAMP",
+        "isNullable": true
+      },
+      {
+        "name": "instant",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "isNullable": true
+      }
+    ],
+    "evidence": {
+      "length": 536576,
+      "sha256": "6694AF9AF00F2EA9421B9E30735DE2D551CEA31C334BBD0B408E074FBB66F374"
+    }
+  },
+  "right": {
+    "path": "..\\inputs\\b.duckdb",
+    "relative": true,
+    "format": "DuckDb",
+    "table": {
+      "schema": "main",
+      "name": "data"
+    },
+    "key": "id",
+    "columns": [
+      {
+        "name": "instant",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "isNullable": true
+      },
+      {
+        "name": "stamp",
+        "type": "TIMESTAMP",
+        "isNullable": true
+      },
+      {
+        "name": "day",
+        "type": "DATE",
+        "isNullable": true
+      },
+      {
+        "name": "amount",
+        "type": "DOUBLE",
+        "isNullable": true
+      },
+      {
+        "name": "txt",
+        "type": "VARCHAR",
+        "isNullable": true
+      },
+      {
+        "name": "id",
+        "type": "BIGINT",
+        "isNullable": true
+      }
+    ],
+    "evidence": {
+      "length": 536576,
+      "sha256": "B5B2ED6BC3AB44B92DE439E7300436CBE8358CFD7ACF1DEEBC2DFB68A4D7CD8B"
+    }
+  }
+}

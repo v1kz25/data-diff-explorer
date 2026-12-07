@@ -92,7 +92,7 @@ public sealed class SchemaComparisonService
             throw new ArgumentException("El esquema ha cambiado. Vuelve a seleccionar la tabla antes de validar.");
         using var cmd = db.CreateCommand();
         var table = SqlTable(schema.Source.Table);
-        var column = Quote(key.Name);
+        var column = key.Type == "VARCHAR" ? $"({Quote(key.Name)} COLLATE C)" : Quote(key.Name);
         cmd.CommandText = $"SELECT count(*),count(*) FILTER(WHERE {column} IS NULL" +
             (key.Type == "VARCHAR" ? $" OR {column}=''" : "") +
             $"),(SELECT count(*) FROM (SELECT {column} FROM {table} GROUP BY {column} HAVING count(*)>1)) FROM {table}";

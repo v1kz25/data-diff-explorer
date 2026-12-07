@@ -30,6 +30,8 @@ Hay un [PoC aislado del issue #1](DUCKDB_SPIKE.md), una ventana básica del #2, 
 
 - #15: rendimiento comparado con v0.1.0 en dos tamaños/tres repeticiones, matriz de cuatro lectores, candidato v0.2.0 y smoke del ZIP exacto en Windows 11; sin optimización especulativa.
 
+- #16: contratos públicos, compatibilidad de informes/perfiles v0.x y deprecación explícita, con goldens históricos y política binaria alineada en el validador antiguo.
+
 ## Principio de alcance
 
 No desarrollar simultáneamente los cuatro repositorios; comenzar por openapi-contract-lab y abrir los demás sólo cuando se decida.
