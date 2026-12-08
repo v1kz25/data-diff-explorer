@@ -34,7 +34,9 @@ Hay un [PoC aislado del issue #1](DUCKDB_SPIKE.md), una ventana básica del #2, 
 
 - #17: auditoría local read-only/rutas/SQL/CSV/fallos, configuración bloqueada y revisión básica Windows/teclado/UIA; límite explícito de archivos confiables, sin certificar aislamiento nativo ni DPI/lector de pantalla completos.
 
-- #18: distribución portable y guía offline, verificador PowerShell 5.1 con ocho casos adversariales, candidato exacto probado en VM sin runtime adicional y entradas intactas. Checklist estable #19 pendiente.
+- #18: distribución portable y guía offline, verificador PowerShell 5.1 con ocho casos adversariales, candidato exacto probado en VM sin runtime adicional y entradas intactas. Checklist estable documentado en #19.
+
+- #19: [candidato estable y checklist](STABLE_RELEASE.md), reutilizando el ZIP exacto validado, autorización existente y cierre mediante release/1.0.0 y sincronización. No se añade backlog posterior.
 
 ## Principio de alcance
 
