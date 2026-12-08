@@ -42,3 +42,5 @@ Reproducir: `scripts/dev.ps1 test` y `scripts/dev.ps1 run`; elegir entradas sint
 Referencias oficiales: [Utf8JsonWriter](https://learn.microsoft.com/dotnet/api/system.text.json.utf8jsonwriter?view=net-10.0), [CreateNew](https://learn.microsoft.com/dotnet/api/system.io.filemode?view=net-10.0), [File.Move sin sobrescritura](https://learn.microsoft.com/dotnet/api/system.io.file.move?view=net-10.0). Siguiente issue: #10, CI y regresiones read-only con recursos gratuitos.
 
 Actualización #12: [política de valores especiales](SPECIAL_VALUES.md). BLOB se exporta como Base64 en un string, vacío distinto de NULL; maxBinaryLength=4096 figura en limits. DECIMAL se limita a ancho 28 para evitar pérdida en el provider. TIMESTAMPTZ conserva UTC con Z. El golden anterior se actualiza solo en metadatos y hay un golden nuevo para los valores especiales.
+
+Actualización #16: [contrato público y reglas de compatibilidad/deprecación](CONTRACTS.md). Se conservan los formatos de informe/perfil existentes y se congelan fixtures históricos; no se implementa un importador de informes ni una migración silenciosa.

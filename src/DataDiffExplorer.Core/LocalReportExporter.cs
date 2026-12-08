@@ -6,6 +6,7 @@ namespace DataDiffExplorer.Core;
 /// <summary>Versioned, deterministic JSON. No source paths, SQL, session IDs or wall-clock timestamps.</summary>
 public static class LocalReportExporter
 {
+    public const string Format = "data-diff-explorer/1";
     public const long MaxRows = 100_000;
     public const long MaxBytes = 256L * 1024 * 1024;
     public static Task ExportAsync(RowDiffSession result, string destination, CancellationToken token = default,
@@ -25,7 +26,7 @@ public static class LocalReportExporter
                 created = true;
                 using var bounded = new LimitedReportStream(file);
                 await using var json = new Utf8JsonWriter(bounded, new() { Indented = true });
-                json.WriteStartObject(); json.WriteString("reportFormat", "data-diff-explorer/1");
+                json.WriteStartObject(); json.WriteString("reportFormat", Format);
                 json.WriteString("valueEncoding", "null or invariant string; BLOB uses base64; native type is declared in columns");
                 json.WriteString("policy", "typed exact; text/BLOB binary; NULL differs from empty; NaN=NaN; signed zero equal; TIMESTAMPTZ by instant UTC");
                 json.WriteStartObject("limits"); json.WriteNumber("maxRows", MaxRows); json.WriteNumber("maxBytes", MaxBytes);

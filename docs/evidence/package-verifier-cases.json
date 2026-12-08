@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-07",
+  "cases": [
+    {
+      "passed": true,
+      "case": "valid exact package"
+    },
+    {
+      "passed": true,
+      "case": "wrong external manifest hash"
+    },
+    {
+      "passed": true,
+      "case": "tampered payload"
+    },
+    {
+      "passed": true,
+      "case": "unexpected file"
+    },
+    {
+      "passed": true,
+      "case": "missing file"
+    },
+    {
+      "passed": true,
+      "case": "path traversal"
+    },
+    {
+      "passed": true,
+      "case": "duplicate manifest entry"
+    },
+    {
+      "passed": true,
+      "case": "junction root"
+    }
+  ],
+  "passed": 8,
+  "failed": 0,
+  "scope": "Synthetic local package only; standard Windows NTFS junction, no admin or global settings"
+}

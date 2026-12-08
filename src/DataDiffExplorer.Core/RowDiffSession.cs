@@ -69,7 +69,7 @@ public sealed class RowDiffSession : IAsyncDisposable
             var bCatalog = string.Equals(aPath, bPath, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal)
                 ? "source_a" : "source_b";
             if (bCatalog == "source_b") Attach(db, bPath, bCatalog, token);
-            Execute(db, "SET enable_external_access=false; BEGIN TRANSACTION;", token);
+            Execute(db, "SET enable_external_access=false; SET lock_configuration=true; BEGIN TRANSACTION;", token);
             var a = Relation("source_a", left.Source.Table); var b = Relation(bCatalog, right.Source.Table);
             foreach (var (schema, catalog) in new[] { (left, "source_a"), (right, bCatalog) })
             {

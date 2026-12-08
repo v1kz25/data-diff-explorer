@@ -1,7 +1,8 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="using:DataDiffExplorer.Desktop" x:Class="DataDiffExplorer.Desktop.DiffReviewView"
              x:DataType="local:DiffReviewViewModel">
-  <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto,170" RowSpacing="10" Margin="16">
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+  <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,120" RowSpacing="10" Margin="16">
     <TextBlock Text="Revisa las diferencias." FontSize="26" FontWeight="SemiBold" />
     <TextBlock Grid.Row="1" Text="{Binding Counts}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
     <StackPanel Grid.Row="2" Spacing="4">
@@ -10,8 +11,8 @@
     </StackPanel>
     <StackPanel Grid.Row="3" Spacing="6">
       <Grid ColumnDefinitions="150,*,*,*,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="4">
-        <TextBlock Text="Categoría" /><TextBlock Grid.Column="1" Text="Columna modificada" />
-        <TextBlock Grid.Column="2" Text="Columna de texto" /><TextBlock Grid.Column="3" Text="Contiene literal (máx. 256)" />
+        <TextBlock Text="Categoría" /><TextBlock Grid.Column="1" Text="Columna modificada" TextWrapping="Wrap" />
+        <TextBlock Grid.Column="2" Text="Columna de texto" TextWrapping="Wrap" /><TextBlock Grid.Column="3" Text="Contiene literal (máx. 256)" TextWrapping="Wrap" />
         <ComboBox Grid.Row="1" ItemsSource="{x:Static local:DiffReviewViewModel.Categories}" SelectedItem="{Binding Category, Mode=TwoWay}"
                   IsEnabled="{Binding CanFilter}" HorizontalAlignment="Stretch" AutomationProperties.Name="Filtrar categoría" />
         <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding ChangedColumns}" SelectedItem="{Binding ChangedColumn, Mode=TwoWay}"
@@ -31,7 +32,7 @@
         <TextBlock Grid.Column="2" Text="Antes (vista previa)" FontWeight="Bold" /><TextBlock Grid.Column="3" Text="Después (vista previa)" FontWeight="Bold" />
       </Grid>
     </StackPanel>
-    <ListBox Grid.Row="4" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow, Mode=TwoWay}" AutomationProperties.Name="Página de diferencias, selecciona una fila para detalle"
+    <ListBox Grid.Row="4" Height="220" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow, Mode=TwoWay}" AutomationProperties.Name="Página de diferencias, selecciona una fila para detalle"
              ScrollViewer.HorizontalScrollBarVisibility="Disabled">
       <ListBox.Styles>
         <Style Selector="ListBoxItem"><Setter Property="HorizontalContentAlignment" Value="Stretch" /></Style>
@@ -59,4 +60,5 @@
     <TextBox Grid.Row="7" Text="{Binding Details, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
              ScrollViewer.VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Detalle completo de la fila seleccionada" />
   </Grid>
+  </ScrollViewer>
 </UserControl>

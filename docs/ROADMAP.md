@@ -9,6 +9,8 @@ Hay un [PoC aislado del issue #1](DUCKDB_SPIKE.md), una ventana básica del #2, 
 5. **Primera versión pública**: release revisada y reproducible
 6. **Ampliaciones**: funciones adicionales tras feedback
 
+El roadmap existente termina en [v1.0.0](STABLE_RELEASE.md), con distribución portable Windows x64 y alcance de formatos explícito. No hay un compromiso de versiones posteriores automático.
+
 ## Primeras tareas
 
 - Spike #1: lectura read-only y comparación eficiente comprobadas con límites documentados
@@ -29,6 +31,14 @@ Hay un [PoC aislado del issue #1](DUCKDB_SPIKE.md), una ventana básica del #2, 
 - #14: filtros combinables y búsqueda literal acotada sobre el snapshot, resúmenes exactos y navegación bidireccional sin huecos; pruebas de un millón de filas y teclado.
 
 - #15: rendimiento comparado con v0.1.0 en dos tamaños/tres repeticiones, matriz de cuatro lectores, candidato v0.2.0 y smoke del ZIP exacto en Windows 11; sin optimización especulativa.
+
+- #16: contratos públicos, compatibilidad de informes/perfiles v0.x y deprecación explícita, con goldens históricos y política binaria alineada en el validador antiguo.
+
+- #17: auditoría local read-only/rutas/SQL/CSV/fallos, configuración bloqueada y revisión básica Windows/teclado/UIA; límite explícito de archivos confiables, sin certificar aislamiento nativo ni DPI/lector de pantalla completos.
+
+- #18: distribución portable y guía offline, verificador PowerShell 5.1 con ocho casos adversariales, candidato exacto probado en VM sin runtime adicional y entradas intactas. Checklist estable documentado en #19.
+
+- #19: [candidato estable y checklist](STABLE_RELEASE.md), reutilizando el ZIP exacto validado, autorización existente y cierre mediante release/1.0.0 y sincronización. No se añade backlog posterior.
 
 ## Principio de alcance
 

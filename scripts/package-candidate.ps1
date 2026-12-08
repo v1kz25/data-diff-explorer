@@ -24,6 +24,9 @@ Push-Location $repo
 try {
     $sourceCommit = git rev-parse HEAD
     if ($LASTEXITCODE) { throw 'Cannot record source commit' }
+    [xml]$project = Get-Content (Join-Path $repo 'src/DataDiffExplorer.Desktop/DataDiffExplorer.Desktop.csproj') -Raw
+    $version = [string]$project.Project.PropertyGroup.Version
+    if ($version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$') { throw 'Explicit application version required' }
     $root = Join-Path $repo ('.tools/candidates/' + [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfff'))
     $payload = Join-Path $root 'payload'
     New-Item $payload -ItemType Directory | Out-Null
@@ -63,6 +66,12 @@ try {
         $reviewedPackage = @($licenseReview.packages | Where-Object package -eq $package)[0]
         $packageDigest = @(Get-ChildItem -LiteralPath $packageRoot -Filter '*.nupkg.sha512' -File)
         if ($packageDigest.Count -ne 1 -or (Get-Content -LiteralPath $packageDigest[0].FullName -Raw).Trim() -cne $reviewedPackage.nugetSha512) { throw "Package content changed; review notices: $package" }
+        $archives = @(Get-ChildItem -LiteralPath $packageRoot -Filter '*.nupkg' -File)
+        if ($archives.Count -ne 1) { throw "Prepared package archive missing: $package" }
+        $stream = [IO.File]::OpenRead($archives[0].FullName); $sha = [Security.Cryptography.SHA512]::Create()
+        try { $actualDigest = [Convert]::ToBase64String($sha.ComputeHash($stream)) }
+        finally { $sha.Dispose(); $stream.Dispose() }
+        if ($actualDigest -cne $reviewedPackage.nugetSha512) { throw "Package archive SHA512 mismatch: $package" }
         $packageDestination = Join-Path $notices $package
         New-Item $packageDestination -ItemType Directory -Force | Out-Null
         $files = @(Get-ChildItem $packageRoot -File -Recurse | Where-Object { $_.Name -match '(?i)license|notice|copying|copyright|\.nuspec$|\.nupkg\.sha512$' })
@@ -78,8 +87,9 @@ try {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'candidate-notices.json') -Destination (Join-Path $notices 'supplemental-sources.json')
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'candidate-license-review.json') -Destination (Join-Path $notices 'review.json')
     Copy-Item -LiteralPath (Join-Path $repo 'docs/THIRD_PARTY_NOTICES.md') -Destination (Join-Path $payload 'THIRD_PARTY_NOTICES.md')
-    @'
-DATA DIFF EXPLORER - EXPERIMENTAL WINDOWS X64 CANDIDATE
+    Copy-Item -LiteralPath (Join-Path $repo 'docs/WINDOWS_DISTRIBUTION.md') -Destination (Join-Path $payload 'USER-GUIDE.txt')
+    @"
+DATA DIFF EXPLORER $version - WINDOWS X64 PORTABLE
 
 Windows 11 x64 target. Extract the complete folder and launch DataDiffExplorer.Desktop.exe.
 Self-contained .NET 10.0.15: no separately installed .NET runtime is required.
@@ -88,30 +98,29 @@ Preparation downloads are separate; execution uses bundled DuckDB/SQLite assets 
 
 CSV/Parquet/SQLite/DuckDB schema and explicit-key inspection. Row diff: compatible flat DuckDB only.
 JSON export: complete validated snapshot, at most 100000 differences / 256 MiB; never overwrite.
-v0.2.0: bounded BLOB/Base64 and explicit UTC, local versioned DuckDB profiles with SHA256 evidence.
+Bounded BLOB/Base64 and explicit UTC, local versioned DuckDB profiles with SHA256 evidence.
 Category/changed-column filters and literal VARCHAR search (256 UTF-16 units); stable paging.
 Export always includes the full snapshot, independently of review filters. Profiles contain metadata, not rows.
 DECIMAL width <=28; temporal values 0001..9999; nested row diff and other formats remain unsupported.
 Use only synthetic files for this candidate review. Keep inputs static and separate from output.
+Open only trusted local files. Read-only mode does not sandbox malicious native file structures.
 
 Project code: MIT; Copyright (c) 2026 Pablo Viqueira. See LICENSE. Third-party terms remain separate.
 Third-party supplied notices and pinned supplemental licenses are in third-party/.
 The pinned dependency/native notice review is in third-party/review.json; it is not legal advice or a link-level SBOM.
 Each new candidate requires its own verification; publication authorization does not replace these checks.
-See docs/SECOND_PRERELEASE.md in the source repository for the v0.2.0 review checklist and limitations.
-'@ | Set-Content (Join-Path $payload 'CANDIDATE-README.txt') -Encoding utf8
+See USER-GUIDE.txt for portable installation, manual update/rollback, offline use and limitations.
+Release status and exact verification evidence are published with the download; version metadata alone is not an approval.
+"@ | Set-Content (Join-Path $payload 'PACKAGE-README.txt') -Encoding utf8
     $manifest = @(Get-ChildItem $payload -File -Recurse | Sort-Object FullName | ForEach-Object { [pscustomobject]@{ path = [IO.Path]::GetRelativePath($payload, $_.FullName).Replace('\','/'); bytes = $_.Length; sha256 = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash } })
     $manifest | ConvertTo-Json -Depth 4 | Set-Content (Join-Path $payload 'SHA256-MANIFEST.json') -Encoding utf8
-    $zip = Join-Path $root 'data-diff-explorer-experimental-win-x64.zip'
+    $zip = Join-Path $root "data-diff-explorer-$version-win-x64.zip"
     [IO.Compression.ZipFile]::CreateFromDirectory($payload, $zip, [IO.Compression.CompressionLevel]::Optimal, $false)
     $extracted = Join-Path $root 'extracted'
     [IO.Compression.ZipFile]::ExtractToDirectory($zip, $extracted)
-    foreach ($entry in $manifest) {
-        $file = Join-Path $extracted $entry.path
-        if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $entry.sha256 -or (Get-Item -LiteralPath $file).Length -ne $entry.bytes) { throw 'ZIP round-trip manifest mismatch' }
-    }
+    & (Join-Path $PSScriptRoot 'verify-package.ps1') -Directory $extracted -ExpectedManifestSha256 (Get-FileHash (Join-Path $payload 'SHA256-MANIFEST.json') -Algorithm SHA256).Hash
     $zipHash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash
-    $report = [ordered]@{ sourceCommit = $sourceCommit; projectLicense = 'MIT'; runtime = '10.0.15'; sdk = '10.0.404'; target = 'win-x64'; packageFiles = $manifest.Count + 1; uncompressedBytes = (Get-ChildItem $payload -File -Recurse | Measure-Object Length -Sum).Sum; zipBytes = (Get-Item $zip).Length; zipSha256 = $zipHash; manifestSha256 = (Get-FileHash (Join-Path $payload 'SHA256-MANIFEST.json')).Hash; roundTripVerified = $true; cleanMachineVerified = $false; redistributionApproved = $false; thirdPartyAuditComplete = $true; thirdPartyAuditScope = $licenseReview.scope }
+    $report = [ordered]@{ version = $version; sourceCommit = $sourceCommit; projectLicense = 'MIT'; runtime = '10.0.15'; sdk = '10.0.404'; target = 'win-x64'; packageFiles = $manifest.Count + 1; uncompressedBytes = (Get-ChildItem $payload -File -Recurse | Measure-Object Length -Sum).Sum; zipBytes = (Get-Item $zip).Length; zipSha256 = $zipHash; manifestSha256 = (Get-FileHash (Join-Path $payload 'SHA256-MANIFEST.json')).Hash; roundTripVerified = $true; cleanMachineVerified = $false; redistributionApproved = $false; thirdPartyAuditComplete = $true; thirdPartyAuditScope = $licenseReview.scope }
     $report | ConvertTo-Json | Set-Content (Join-Path $root 'candidate.json') -Encoding utf8
     "$zipHash  $([IO.Path]::GetFileName($zip))" | Set-Content (Join-Path $root 'SHA256SUMS.txt') -Encoding utf8
     $report | ConvertTo-Json

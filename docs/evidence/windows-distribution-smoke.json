@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-08",
+  "zipSha256": "F3B72C99DBAB1671D3053D6DFDC74926865B1145DE241FFD380EFCEA0F0CA8A2",
+  "manifestSha256": "E04CC1F36D2F0BB840CF0C02422B7196A432F614D70400D8D20B039246811A4F",
+  "manifestVerified": true,
+  "fileCount": 344,
+  "isElevated": false,
+  "baseline": {
+    "vcRuntimeSystem": false,
+    "network": [
+      {
+        "link": "0 bps",
+        "status": "Disconnected"
+      }
+    ],
+    "dotnetInstalled": false,
+    "os": "10.0.26300.0",
+    "guestAdditions": false
+  },
+  "exitCode": 0,
+  "packageUnchanged": true,
+  "inputsUnchanged": true,
+  "documentsUnchanged": true,
+  "inputCount": 8,
+  "documentsCount": 3,
+  "modules": [
+    "Avalonia.HarfBuzz.dll",
+    "Avalonia.Skia.dll",
+    "coreclr.dll",
+    "duckdb.DLL",
+    "DuckDB.NET.Bindings.dll",
+    "DuckDB.NET.Data.dll",
+    "extensions\\v1.5.6\\windows_amd64\\sqlite_scanner.duckdb_extension",
+    "HarfBuzzSharp.dll",
+    "libHarfBuzzSharp.DLL",
+    "libSkiaSharp.DLL",
+    "SkiaSharp.dll"
+  ],
+  "sourceCommit": "c2c31eaa10bf9b1d6b9babd1e8ecf6fdebecd2f7",
+  "cleanMachineVerified": true,
+  "smoke": {
+    "initialSelectionEmpty": true,
+    "duckdbExplicitTableAndKey": true,
+    "added": 1,
+    "removed": 1,
+    "modified": 1,
+    "unknown": 0,
+    "nullVersusEmptyVisible": true,
+    "modifiedDetailOpened": true,
+    "sqliteCatalogAndSchema": true,
+    "sqliteAffinityWarning": true,
+    "csvAndParquetRepeatedInThisVm": false,
+    "exportAndProfilesRepeatedInThisVm": false,
+    "reopenRepeatedInThisVm": false
+  },
+  "limitation": "Guest is the isolated Windows evaluation lab used for v0.1, with no global runtime/SDK/VC++/Guest Additions; package extracted into a new folder. Not a second fresh OS installation. VirtualBox NEM can crash on VM shutdown; application exit and inventories recorded before shutdown."
+}

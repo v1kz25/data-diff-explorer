@@ -28,6 +28,8 @@ public sealed class LocalDuckDbReader : ILocalDatabaseReader
         if (!Path.IsPathFullyQualified(path) || path.StartsWith(@"\\", StringComparison.Ordinal))
             throw new ArgumentException("Selecciona un archivo local con ruta absoluta.", nameof(path));
         var fullPath = Path.GetFullPath(path);
+        if(fullPath.StartsWith(@"\\",StringComparison.Ordinal) || fullPath.StartsWith("//",StringComparison.Ordinal))
+            throw new ArgumentException("No se admiten rutas remotas ni dispositivos.",nameof(path));
         if (OperatingSystem.IsWindows() && new DriveInfo(Path.GetPathRoot(fullPath)!).DriveType == DriveType.Network)
             throw new ArgumentException("Las unidades de red no están admitidas.", nameof(path));
         if (OperatingSystem.IsWindows() && fullPath.IndexOf(':', 2) >= 0)
@@ -38,7 +40,12 @@ public sealed class LocalDuckDbReader : ILocalDatabaseReader
             ancestors.Push(directory);
         // Inspect from the local root downward, refusing a junction before probing anything beneath it.
         while (ancestors.TryPop(out var directory))
-            if ((directory.Attributes & FileAttributes.ReparsePoint) != 0) throw new ArgumentException("La ruta debe estar fuera de directorios enlazados.", nameof(path));
+        {
+            var directoryAttributes=directory.Attributes;
+            if(directoryAttributes==(FileAttributes)(-1))throw new DirectoryNotFoundException("La carpeta de entrada no existe.");
+            if ((directoryAttributes & (FileAttributes.ReparsePoint|FileAttributes.Offline)) != 0) throw new ArgumentException("La ruta debe estar fuera de directorios enlazados o remotos/offline.", nameof(path));
+            if(!directory.Exists)throw new DirectoryNotFoundException("La carpeta de entrada no existe.");
+        }
         var attributes = File.GetAttributes(fullPath);
         if ((attributes & (FileAttributes.ReparsePoint | FileAttributes.Offline)) != 0)
             throw new ArgumentException("No se admiten enlaces ni archivos que requieran hidratación remota.", nameof(path));
@@ -84,7 +91,7 @@ public sealed class LocalDuckDbReader : ILocalDatabaseReader
             // DuckDB refuses to configure temp_directory after disabling external access.
             // Finish trusted configuration before exposing the connection to any queries.
             using var command = connection.CreateCommand();
-            command.CommandText = "SET enable_external_access=false";
+            command.CommandText = "SET enable_external_access=false; SET lock_configuration=true";
             command.ExecuteNonQuery();
         }
         catch { connection.Dispose(); Directory.Delete(workDirectory); throw; }
