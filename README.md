@@ -32,6 +32,8 @@ El [contrato público #16](docs/CONTRACTS.md) fija semántica, límites, errores
 
 La [auditoría local #17](docs/LOCAL_SAFETY_AUDIT.md) añade configuración bloqueada, validación de rutas y mejoras accesibles. Abre únicamente archivos de origen confiable: read-only no aísla un archivo nativo malicioso. Consulta riesgos residuales y evidencia antes de compartir perfiles/informes.
 
+La [distribución portable #18](docs/DISTRIBUTION_VALIDATION.md) verifica el candidato exacto 1.0.0 offline en VM Windows 11 sin runtime adicional, con cierre 0 e inventarios intactos. [Guía de instalación y mantenimiento](docs/WINDOWS_DISTRIBUTION.md). Publicación estable pendiente del checklist #19.
+
 ## MVP previsto
 
 - abrir localmente CSV/Parquet y tablas SQLite/DuckDB
