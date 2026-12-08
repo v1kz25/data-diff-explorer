@@ -43,6 +43,8 @@ El #16 fija [contratos públicos y compatibilidad](CONTRACTS.md). Goldens histó
 
 El #17 aporta [auditoría local y accesibilidad](LOCAL_SAFETY_AUDIT.md): pruebas reales de junctions en Windows normal, READ_ONLY DuckDB/SQLite, bloqueo de configuración, rutas canónicas y CSV como texto inerte. Nuevas regiones/grupos accesibles y revisión con teclado; límites nativos/mantenimiento y smoke mínimo no verificado quedan explícitos. Sin nuevas dependencias ni cambios de configuración global.
 
+El #18 completa la [validación de distribución](DISTRIBUTION_VALIDATION.md): 115 tests y ocho casos de paquete, smoke del ZIP exacto 1.0.0 offline en VM Windows 11, DuckDB 1/1/1/0, SQLite, cierre 0 e inventarios intactos. No se reconstruye el ZIP tras documentar evidencia; #19 completa la publicación estable.
+
 Validación #3: código y 13 tests correctos. El 01/12/2026 el usuario completó el smoke manual: apertura de a.duckdb/b.duckdb, selección explícita de main.data/id, claves únicas y completas, esquemas compatibles con columnas reordenadas, e invalidación al reabrir una fuente. Las capturas mostraron el resultado esperado y el usuario confirmó que también funcionó el reinicio de selección. La automatización anterior no había logrado rellenar el selector nativo; ese bloqueo queda resuelto por la prueba manual. No se publican las capturas del escritorio.
 
 Reproducción del smoke con los fixtures sintéticos del spike:

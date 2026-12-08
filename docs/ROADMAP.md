@@ -34,6 +34,8 @@ Hay un [PoC aislado del issue #1](DUCKDB_SPIKE.md), una ventana básica del #2, 
 
 - #17: auditoría local read-only/rutas/SQL/CSV/fallos, configuración bloqueada y revisión básica Windows/teclado/UIA; límite explícito de archivos confiables, sin certificar aislamiento nativo ni DPI/lector de pantalla completos.
 
+- #18: distribución portable y guía offline, verificador PowerShell 5.1 con ocho casos adversariales, candidato exacto probado en VM sin runtime adicional y entradas intactas. Checklist estable #19 pendiente.
+
 ## Principio de alcance
 
 No desarrollar simultáneamente los cuatro repositorios; comenzar por openapi-contract-lab y abrir los demás sólo cuando se decida.
