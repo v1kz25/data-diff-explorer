@@ -25,3 +25,7 @@ La preparación local necesita Internet para SDK/NuGet y, desde #6, la extensió
 La distribución experimental #11 conserva los avisos de runtime .NET y los textos íntegros suministrados/suplementarios descritos arriba. El ZIP final con MIT y revisión técnica fue verificado en una VM Windows 11; ver [evidencia y límites](EXPERIMENTAL_CANDIDATE.md). Cambiar versiones o nativas exige repetir la revisión, sin heredarla silenciosamente.
 
 Fuentes oficiales: [Avalonia 12.2.0](https://github.com/AvaloniaUI/Avalonia/releases/tag/12.2.0), [targets .NET](https://github.com/AvaloniaUI/Avalonia/blob/12.2.0/build/TargetFrameworks.props), [framework gratuito](https://docs.avaloniaui.net/tools/faq), [MSTest](https://github.com/microsoft/testfx), [test platform](https://github.com/microsoft/vstest). DuckDB y sus licencias se detallan en [el spike](DUCKDB_SPIKE.md).
+
+## Seguimiento de SQLite
+
+La [revisión de mantenimiento del 08/12/2026](SQLITE_MAINTENANCE.md) separa la versión declarada por fuente de la comprobación de runtime y concreta el camino de actualización compatible. No se han cambiado los binarios publicados ni se afirma una vulnerabilidad explotable demostrada.
