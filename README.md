@@ -28,11 +28,11 @@ El [#14](docs/FILTERED_REVIEW.md) añade filtros por categoría/columna, búsque
 
 El [candidato v0.2.0 #15](docs/SECOND_PRERELEASE.md) conserva el alcance de formatos, añade perfiles/filtros y aporta comparación de rendimiento con v0.1.0, matriz de lectores y smoke del ZIP exacto en Windows 11. [Distribución experimental v0.2.0 y descargas](https://github.com/v1kz25/data-diff-explorer/releases/tag/v0.2.0).
 
-El [contrato público #16](docs/CONTRACTS.md) fija semántica, límites, errores y compatibilidad de informes/perfiles hacia v1.0.0, con goldens conservados de v0.1/v0.2. La versión estable sigue pendiente de auditoría/distribución/candidato.
+El [contrato público #16](docs/CONTRACTS.md) fija semántica, límites, errores y compatibilidad de informes/perfiles hacia v1.0.0, con goldens conservados de v0.1/v0.2. Auditoría/distribución completadas; véase el [checklist estable #19](docs/STABLE_RELEASE.md).
 
 La [auditoría local #17](docs/LOCAL_SAFETY_AUDIT.md) añade configuración bloqueada, validación de rutas y mejoras accesibles. Abre únicamente archivos de origen confiable: read-only no aísla un archivo nativo malicioso. Consulta riesgos residuales y evidencia antes de compartir perfiles/informes.
 
-La [distribución portable #18](docs/DISTRIBUTION_VALIDATION.md) verifica el candidato exacto 1.0.0 offline en VM Windows 11 sin runtime adicional, con cierre 0 e inventarios intactos. [Guía de instalación y mantenimiento](docs/WINDOWS_DISTRIBUTION.md). Publicación estable pendiente del checklist #19.
+La [distribución portable #18](docs/DISTRIBUTION_VALIDATION.md) verifica el candidato exacto 1.0.0 offline en VM Windows 11 sin runtime adicional, con cierre 0 e inventarios intactos. [Guía de instalación y mantenimiento](docs/WINDOWS_DISTRIBUTION.md). El [checklist estable #19](docs/STABLE_RELEASE.md) registra el alcance, los riesgos y la publicación autorizada.
 
 ## MVP previsto
 
