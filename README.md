@@ -1,6 +1,6 @@
 # data-diff-explorer
 
-> Estado: lectores locales y selección de esquemas/claves disponibles. El #8 conecta el diff paginado a la ventana para **tablas DuckDB planas compatibles**; los demás formatos permiten revisar esquema y clave.
+> **v1.0.0 · Windows 11 x64 portable.** [Descargar versión estable](https://github.com/v1kz25/data-diff-explorer/releases/tag/v1.0.0) · [Instalación y uso](docs/WINDOWS_DISTRIBUTION.md) · [Pruebas y límites](docs/STABLE_RELEASE.md). Diff de filas para **DuckDB plano compatible**; CSV/Parquet/SQLite permiten revisar esquema, muestras y clave.
 
 Aplicación de escritorio read-only para comparar datasets CSV/Parquet y tablas SQLite/DuckDB.
 
@@ -34,14 +34,14 @@ La [auditoría local #17](docs/LOCAL_SAFETY_AUDIT.md) añade configuración bloq
 
 La [distribución portable #18](docs/DISTRIBUTION_VALIDATION.md) verifica el candidato exacto 1.0.0 offline en VM Windows 11 sin runtime adicional, con cierre 0 e inventarios intactos. [Guía de instalación y mantenimiento](docs/WINDOWS_DISTRIBUTION.md). El [checklist estable #19](docs/STABLE_RELEASE.md) registra el alcance, los riesgos y la publicación autorizada.
 
-## MVP previsto
+## Alcance de v1.0.0
 
 - abrir localmente CSV/Parquet y tablas SQLite/DuckDB
 - seleccionar claves y comparar esquemas
-- detectar filas añadidas, eliminadas o modificadas
+- detectar filas añadidas, eliminadas o modificadas en DuckDB plano compatible
 - navegar diferencias paginadas y exportar un reporte
 
-### Fuera del MVP
+### Fuera del alcance
 
 - edición de datos
 - cliente SQL general
