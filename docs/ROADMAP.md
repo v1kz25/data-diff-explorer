@@ -9,6 +9,8 @@ Hay un [PoC aislado del issue #1](DUCKDB_SPIKE.md), una ventana básica del #2, 
 5. **Primera versión pública**: release revisada y reproducible
 6. **Ampliaciones**: funciones adicionales tras feedback
 
+El roadmap existente termina en [v1.0.0](STABLE_RELEASE.md), con distribución portable Windows x64 y alcance de formatos explícito. No hay un compromiso de versiones posteriores automático.
+
 ## Primeras tareas
 
 - Spike #1: lectura read-only y comparación eficiente comprobadas con límites documentados

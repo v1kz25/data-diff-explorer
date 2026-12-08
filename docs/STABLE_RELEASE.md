@@ -1,6 +1,8 @@
-# Candidato estable v1.0.0 — issue #19
+# Versión estable v1.0.0 — issue #19
 
 Decisión: continuar y distribuir el alcance comprobado de Windows 11 x64. No se encontraron bloqueantes abiertos para ese alcance. El propietario autorizó explícitamente publicar versiones y completar/fusionar el roadmap hasta v1.0.0; MIT fue elegida el 06/12/2026. La PR de este checklist y la de release deben tener checks correctos antes de fusionarse. No hay auto-merge ni borrado de ramas.
+
+[Descargas y notas v1.0.0](https://github.com/v1kz25/data-diff-explorer/releases/tag/v1.0.0). La distribución conserva el ZIP verificado y los límites siguientes. [CI del checklist #41](https://github.com/v1kz25/data-diff-explorer/actions/runs/48045948943) correcta: 115 tests y ocho casos de paquete. La publicación y sincronización se verifican también en GitHub; esta guía no reconstruye el binario.
 
 ## Alcance estable
 
